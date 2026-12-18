@@ -82,6 +82,14 @@
         </section>
 
         <section data-panel="blacklist" hidden>
+          <div class="card" id="stCard" hidden>
+            <h2 style="margin:0">Cleanup preview</h2>
+            <p class="small">Nothing is saved yet. Tap a word to move it between the lists, then apply or discard.</p>
+            <h3 id="stKeepH">Keeping</h3><div class="tags" id="stKeep"></div>
+            <h3 id="stRemH">Removing</h3><div id="stRem"></div>
+            <button id="stApply">Apply cleaned list</button><button class="ghost" id="stDiscard">Discard preview</button>
+            <p class="status" id="stStatus"></p>
+          </div>
           <div class="card">
             <h2 style="margin:0">Blacklist</h2>
             <p class="small">Private. Only you can see this. Paste a comma-separated list (like YouTube Studio's), then Add.</p>
@@ -150,7 +158,7 @@
         }
         $("who").textContent = "Signed in as " + user.email;
         $("signedOut").hidden = true; $("app").hidden = false; say("authStatus", "");
-        renderWords(); loadReviews();
+        renderWords(); loadReviews(); loadStaged();
       });
 
       document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
@@ -248,6 +256,38 @@
         $("blPaste").value = ""; saveWords(next, "Added " + n + (n === 1 ? " word." : " words."));
       };
       $("blClear").onclick = () => { if (confirm("Remove every word from the blacklist?")) saveWords([], "Cleared."); };
+
+      // ----- staged cleanup (owner-only preview) -----
+      let st = null;
+      async function loadStaged() {
+        try { const sn = await getDoc(doc(db, "config", "moderation_staged")); st = sn.exists() ? { keep: sn.data().keep || [], removed: sn.data().removed || [] } : null; }
+        catch (e) { st = null; }
+        renderStaged();
+      }
+      function renderStaged() {
+        $("stCard").hidden = !st; if (!st) return;
+        $("stKeepH").textContent = "Keeping (" + st.keep.length + ")";
+        $("stRemH").textContent = "Removing (" + st.removed.length + ")";
+        const kb = $("stKeep"); kb.textContent = "";
+        st.keep.forEach(w => { const t = el("button", "tag", w); t.title = "Tap to remove"; t.onclick = () => { st.keep = st.keep.filter(v => v !== w); st.removed.unshift({ word: w, reason: "moved by you" }); renderStaged(); }; kb.appendChild(t); });
+        const rb = $("stRem"); rb.textContent = ""; const groups = {};
+        st.removed.forEach(r => (groups[r.reason] = groups[r.reason] || []).push(r.word));
+        Object.keys(groups).forEach(g => {
+          rb.appendChild(el("p", "small", g + " (" + groups[g].length + ")")); const box = el("div", "tags");
+          groups[g].forEach(w => { const t = el("button", "tag", w); t.title = "Tap to keep"; t.style.textDecoration = "line-through"; t.onclick = () => { st.removed = st.removed.filter(r => r.word !== w); st.keep.push(w); renderStaged(); }; box.appendChild(t); });
+          rb.appendChild(box);
+        });
+      }
+      $("stApply").onclick = async () => {
+        if (!confirm("Replace your blacklist with the " + st.keep.length + " kept words?")) return;
+        try { await setDoc(doc(db, "config", "moderation"), { words: st.keep, updated: new Date().toISOString() }); words = st.keep.slice(); renderWords();
+          await deleteDoc(doc(db, "config", "moderation_staged")); st = null; renderStaged(); say("blStatus", "Cleaned list saved.", "ok"); }
+        catch (e) { say("stStatus", "Couldn't save: " + (e.code || e.message), "err"); }
+      };
+      $("stDiscard").onclick = async () => {
+        if (!confirm("Discard the cleanup preview? Your blacklist stays as it is.")) return;
+        try { await deleteDoc(doc(db, "config", "moderation_staged")); st = null; renderStaged(); } catch (e) { say("stStatus", "Couldn't discard: " + (e.code || e.message), "err"); }
+      };
 
       // ----- comments -----
       async function loadComments() {
