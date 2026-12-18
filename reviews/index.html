@@ -19,6 +19,11 @@
     <link rel="stylesheet" href="../hark.css" />
     <style>
       .rv-list { display: grid; gap: 28px; margin-top: 24px; }
+      .rv-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: inherit; padding: 12px 16px; margin-top: 20px;
+        border-radius: 999px; border: 1px solid rgba(176,38,255,.45); background: var(--fill-tertiary); outline: none; }
+      .rv-search:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
+      .rv-search::placeholder { color: var(--text-secondary); }
+      .rv-count { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--text-secondary); margin: 8px 4px 0; min-height: 1em; }
       .rv { position: relative; border-radius: var(--r-l); background: var(--fill-tertiary); overflow: hidden;
         border: 1px solid rgba(176,38,255,.35); box-shadow: 0 0 0 1px rgba(0,229,255,.08), 0 8px 30px rgba(0,0,0,.45); }
       .rv::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
@@ -65,6 +70,8 @@
             <h1>Gear &amp; Reviews</h1>
             <p class="muted">The stuff I actually use, reviewed honestly. Leave a comment under any review.</p>
           </div>
+          <input class="rv-search" id="rvSearch" type="search" placeholder="Search reviews…" aria-label="Search reviews" autocomplete="off" enterkeyhint="search" />
+          <p class="rv-count" id="rvCount" aria-live="polite"></p>
           <div class="rv-list" id="reviews"><p class="muted">Loading reviews…</p></div>
         </section>
       </main>
@@ -150,6 +157,18 @@
             body.appendChild(el("p", "rv__desc", rv.description));
             body.appendChild(commentBox(rv.id));
             art.appendChild(body); box.appendChild(art);
+          });
+          // Search: filters as you type (title, description, tags), accent- and case-insensitive.
+          var fold = function (t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+          var arts = Array.prototype.slice.call(box.querySelectorAll("article.rv"));
+          var hay = all.map(function (rv) { return fold([rv.title, rv.description, rv.alt, rv.product, rv.category, (rv.tags || []).join(" ")].join(" ")); });
+          var none = el("p", "muted", "No reviews match that."); none.hidden = true; box.appendChild(none);
+          var q = document.getElementById("rvSearch"), cnt = document.getElementById("rvCount");
+          q.addEventListener("input", function () {
+            var terms = fold(q.value).split(/\s+/).filter(Boolean), n = 0;
+            arts.forEach(function (a, i) { var ok = terms.every(function (t) { return hay[i].indexOf(t) !== -1; }); a.hidden = !ok; if (ok) n++; });
+            none.hidden = n > 0;
+            cnt.textContent = terms.length ? n + (n === 1 ? " review" : " reviews") : "";
           });
           if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
         }).catch(function () { box.textContent = "Couldn't load reviews right now."; });
