@@ -1,0 +1,39 @@
+name: Update sitemap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reviews/**"
+      - "**/index.html"
+      - "scripts/build_sitemap.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sitemap
+  cancel-in-progress: false
+
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sitemap.xml
+        run: python scripts/build_sitemap.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- sitemap.xml; then echo "No sitemap change"; exit 0; fi
+          git config user.name "BuggyGamesYT"
+          git config user.email "auztiin500@gmail.com"
+          git add sitemap.xml
+          git commit -m "Update sitemap"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

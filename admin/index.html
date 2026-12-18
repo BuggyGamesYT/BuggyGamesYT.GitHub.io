@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin · Buggy Games YT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" />
+    <link rel="stylesheet" href="../hark.css" />
+    <style>
+      .ad { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+      .ad h1 { margin: 16px 0 4px; }
+      .ad .card { background: var(--fill-tertiary); border-radius: var(--r-l); padding: 18px; margin-top: 18px;
+        border: 1px solid rgba(176,38,255,.35); box-shadow: 0 0 0 1px rgba(0,229,255,.08); }
+      .ad label { display: block; font-size: 13px; color: var(--text-secondary); margin: 12px 0 4px; }
+      .ad input[type=text], .ad input[type=number], .ad textarea { font: inherit; font-size: 16px; color: inherit; width: 100%; box-sizing: border-box;
+        padding: 10px 12px; border-radius: var(--r-s); border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); outline: none; }
+      .ad textarea { min-height: 110px; resize: vertical; }
+      .ad input:focus, .ad textarea:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
+      .ad button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 999px; cursor: pointer; color: inherit;
+        background: #1a1a1e; border: 2px solid #b026ff; box-shadow: 0 0 10px rgba(176,38,255,.35); margin: 12px 8px 0 0; }
+      .ad button.ghost { border-color: rgba(255,255,255,.25); box-shadow: none; }
+      .ad button.danger { border-color: var(--fill-system-red); box-shadow: none; }
+      .ad button[disabled] { opacity: .5; cursor: wait; }
+      .tabs { display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+      .tabs button { margin: 0; }
+      .tabs button[aria-selected=true] { background: #b026ff; color: #fff; }
+      .status { min-height: 1.2em; font-size: 14px; margin: 10px 0 0; }
+      .status.err { color: var(--fill-system-red); } .status.ok { color: var(--fill-system-green); }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; font-size: 14px;
+        background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.35); overflow-wrap: anywhere; }
+      .tag button { margin: 0; padding: 0 7px; border: 0; box-shadow: none; background: none; font-size: 16px; line-height: 1.2; }
+      .row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.08); }
+      .row:first-child { border-top: 0; }
+      .row img { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; }
+      .row .grow { flex: 1; min-width: 0; }
+      .row .grow p { margin: 2px 0 0; overflow-wrap: anywhere; }
+      .row button { margin-top: 0; }
+      .small { font-size: 13px; color: var(--text-secondary); }
+      .preview { max-width: 100%; border-radius: 10px; margin-top: 10px; display: block; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="ad">
+      <a class="btn x-rgb" href="../index.html">← Site</a>
+      <h1>Admin</h1>
+      <p class="small" id="who">Owner only.</p>
+
+      <div id="signedOut" class="card">
+        <p>Sign in with the owner account.</p>
+        <button id="signIn">Sign in with Google</button>
+        <p class="status" id="authStatus"></p>
+      </div>
+
+      <div id="app" hidden>
+        <button class="ghost" id="signOut">Sign out</button>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="reviews" aria-selected="true">Reviews</button>
+          <button role="tab" data-tab="blacklist" aria-selected="false">Blacklist</button>
+          <button role="tab" data-tab="comments" aria-selected="false">Comments</button>
+        </div>
+
+        <section data-panel="reviews">
+          <div class="card">
+            <h2 id="formTitle" style="margin:0">New review</h2>
+            <label for="rvTitle">Title</label><input type="text" id="rvTitle" maxlength="120" />
+            <label for="rvDesc">Review</label><textarea id="rvDesc" maxlength="5000"></textarea>
+            <label for="rvAlt">Photo description for Google (alt text)</label><input type="text" id="rvAlt" maxlength="200" placeholder="What's in the photo, in plain words" />
+            <label for="rvRating">Rating (0 to 5, 0 hides stars)</label><input type="number" id="rvRating" min="0" max="5" value="0" />
+            <label for="rvImg">Photo</label><input type="file" id="rvImg" accept="image/png,image/jpeg,image/webp" />
+            <img class="preview" id="rvPrev" alt="" hidden />
+            <button id="rvSave">Publish review</button><button class="ghost" id="rvCancel" hidden>Cancel edit</button>
+            <p class="status" id="rvStatus"></p>
+            <p class="small">Published reviews show up on the site in about a minute (GitHub Pages rebuild).</p>
+          </div>
+          <div class="card"><h2 style="margin:0 0 6px">Published</h2><div id="rvList"></div></div>
+        </section>
+
+        <section data-panel="blacklist" hidden>
+          <div class="card">
+            <h2 style="margin:0">Blacklist</h2>
+            <p class="small">Private. Only you can see this. Paste a comma-separated list (like YouTube Studio's), then Add.</p>
+            <textarea id="blPaste" placeholder="word1,word2,word3"></textarea>
+            <button id="blAdd">Add words</button><button class="danger" id="blClear">Remove all</button>
+            <p class="status" id="blStatus"></p>
+            <p class="small" id="blCount"></p>
+            <div class="tags" id="blTags"></div>
+          </div>
+        </section>
+
+        <section data-panel="comments" hidden>
+          <div class="card">
+            <h2 style="margin:0">Comments</h2>
+            <button class="ghost" id="cmRefresh">Refresh</button>
+            <p class="status" id="cmStatus"></p>
+            <div id="cmList"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="../reviews/site-config.js"></script>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+      import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+      import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+      const C = window.BUGGY_CONFIG;
+      const app = initializeApp(C.firebase), auth = getAuth(app), db = getFirestore(app);
+      const $ = id => document.getElementById(id);
+      const say = (id, msg, kind) => { const e = $(id); e.textContent = msg || ""; e.className = "status" + (kind ? " " + kind : ""); };
+      const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+      let words = [], reviews = [], editing = null, imageData = null;
+
+      $("signIn").onclick = async () => {
+        say("authStatus", "Signing in…");
+        try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { say("authStatus", "Sign-in failed: " + (e.code || e.message), "err"); }
+      };
+      $("signOut").onclick = () => signOut(auth);
+
+      onAuthStateChanged(auth, async user => {
+        if (!user) { $("app").hidden = true; $("signedOut").hidden = false; $("who").textContent = "Owner only."; return; }
+        try {
+          const snap = await getDoc(doc(db, "config", "moderation"));   // only the owner can read this
+          words = snap.exists() ? (snap.data().words || []) : [];
+        } catch (e) {
+          say("authStatus", "That account isn't the owner.", "err"); await signOut(auth); return;
+        }
+        $("who").textContent = "Signed in as " + user.email;
+        $("signedOut").hidden = true; $("app").hidden = false; say("authStatus", "");
+        renderWords(); loadReviews();
+      });
+
+      document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+        document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+        document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
+        if (b.dataset.tab === "comments") loadComments();
+      });
+
+      async function api(path, body) {
+        const tok = await auth.currentUser.getIdToken();
+        const r = await fetch(C.api + "/admin/" + path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + tok }, body: JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || ("Error " + r.status));
+        return d;
+      }
+
+      // ----- reviews -----
+      async function loadReviews() {
+        try { reviews = await (await fetch("../reviews/reviews.json?v=" + Date.now())).json(); } catch { reviews = []; }
+        const box = $("rvList"); box.textContent = "";
+        if (!reviews.length) box.appendChild(el("p", "small", "None yet."));
+        reviews.forEach(r => {
+          const row = el("div", "row"), img = el("img"); img.src = "../reviews/" + r.image; img.alt = "";
+          const g = el("div", "grow"); g.appendChild(el("strong", null, r.title)); g.appendChild(el("p", "small", r.id));
+          const ed = el("button", "ghost", "Edit"), del = el("button", "danger", "Delete");
+          ed.onclick = () => startEdit(r);
+          del.onclick = async () => {
+            if (!confirm("Delete \"" + r.title + "\"? Its comments stay in Firestore.")) return;
+            del.disabled = true;
+            try { await api("deleteReview", { id: r.id }); reviews = reviews.filter(x => x.id !== r.id); row.remove(); say("rvStatus", "Deleted. The site updates in about a minute.", "ok"); }
+            catch (e) { say("rvStatus", e.message, "err"); del.disabled = false; }
+          };
+          [img, g, ed, del].forEach(n => row.appendChild(n)); box.appendChild(row);
+        });
+      }
+      function resetForm() {
+        editing = null; imageData = null; ["rvTitle", "rvDesc", "rvAlt"].forEach(i => $(i).value = ""); $("rvRating").value = 0;
+        $("rvImg").value = ""; $("rvPrev").hidden = true; $("formTitle").textContent = "New review"; $("rvSave").textContent = "Publish review"; $("rvCancel").hidden = true;
+      }
+      function startEdit(r) {
+        editing = r.id; imageData = null; $("rvTitle").value = r.title; $("rvDesc").value = r.description; $("rvAlt").value = r.alt || ""; $("rvRating").value = r.rating || 0;
+        $("rvImg").value = ""; $("rvPrev").src = "../reviews/" + r.image; $("rvPrev").hidden = false;
+        $("formTitle").textContent = "Edit review (pick a photo only to replace it)"; $("rvSave").textContent = "Save changes"; $("rvCancel").hidden = false;
+        $("rvTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      $("rvCancel").onclick = resetForm;
+      $("rvImg").onchange = () => {
+        const f = $("rvImg").files[0]; if (!f) { imageData = null; return; }
+        const fr = new FileReader();
+        fr.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const max = 1600, s = Math.min(1, max / Math.max(im.width, im.height));
+            if (s === 1 && f.size < 1500000) { imageData = fr.result; }
+            else {
+              const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+              c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); imageData = c.toDataURL("image/jpeg", 0.88);
+            }
+            $("rvPrev").src = imageData; $("rvPrev").hidden = false;
+          };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+      };
+      $("rvSave").onclick = async () => {
+        const body = { id: editing || undefined, title: $("rvTitle").value, description: $("rvDesc").value, alt: $("rvAlt").value,
+          rating: Number($("rvRating").value) || 0, image: imageData || undefined, fileName: $("rvTitle").value };
+        if (!body.title.trim() || !body.description.trim()) return say("rvStatus", "Add a title and the review text.", "err");
+        if (!editing && !imageData) return say("rvStatus", "Pick a photo.", "err");
+        $("rvSave").disabled = true; say("rvStatus", "Publishing…");
+        try { await api("review", body); say("rvStatus", "Done. The site updates in about a minute.", "ok"); resetForm(); setTimeout(loadReviews, 4000); }
+        catch (e) { say("rvStatus", e.message, "err"); }
+        $("rvSave").disabled = false;
+      };
+
+      // ----- blacklist -----
+      function renderWords() {
+        const box = $("blTags"); box.textContent = "";
+        $("blCount").textContent = words.length + (words.length === 1 ? " word" : " words");
+        words.forEach(w => {
+          const t = el("span", "tag", w), x = el("button", null, "×"); x.setAttribute("aria-label", "Remove " + w);
+          x.onclick = () => saveWords(words.filter(v => v !== w), "Removed.");
+          t.appendChild(x); box.appendChild(t);
+        });
+      }
+      async function saveWords(next, msg) {
+        try { await setDoc(doc(db, "config", "moderation"), { words: next, updated: new Date().toISOString() }); words = next; renderWords(); say("blStatus", msg, "ok"); }
+        catch (e) { say("blStatus", "Couldn't save: " + (e.code || e.message), "err"); }
+      }
+      $("blAdd").onclick = () => {
+        const add = $("blPaste").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+        const seen = new Set(words.map(w => w.toLowerCase())), next = words.slice(); let n = 0;
+        add.forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) { seen.add(k); next.push(w); n++; } });
+        if (!n) return say("blStatus", "Nothing new to add.", "err");
+        $("blPaste").value = ""; saveWords(next, "Added " + n + (n === 1 ? " word." : " words."));
+      };
+      $("blClear").onclick = () => { if (confirm("Remove every word from the blacklist?")) saveWords([], "Cleared."); };
+
+      // ----- comments -----
+      async function loadComments() {
+        const box = $("cmList"); box.textContent = ""; say("cmStatus", "Loading…");
+        if (!reviews.length) await loadReviews();
+        let total = 0;
+        for (const r of reviews) {
+          let snap; try { snap = await getDocs(query(collection(db, "comments", r.id, "items"), orderBy("createdAt", "desc"))); } catch (e) { continue; }
+          if (snap.empty) continue;
+          box.appendChild(el("h3", null, r.title));
+          snap.forEach(d => {
+            const c = d.data(), row = el("div", "row"), g = el("div", "grow");
+            g.appendChild(el("strong", null, c.name)); g.appendChild(el("span", "small", "  " + (c.createdAt && c.createdAt.toDate ? c.createdAt.toDate().toLocaleString() : "")));
+            g.appendChild(el("p", null, c.text));
+            const del = el("button", "danger", "Delete");
+            del.onclick = async () => { del.disabled = true; try { await deleteDoc(d.ref); row.remove(); } catch (e) { say("cmStatus", "Couldn't delete: " + (e.code || e.message), "err"); del.disabled = false; } };
+            row.appendChild(g); row.appendChild(del); box.appendChild(row); total++;
+          });
+        }
+        say("cmStatus", total ? total + " comments" : "No comments yet.");
+      }
+      $("cmRefresh").onclick = loadComments;
+    </script>
+  </body>
+</html>

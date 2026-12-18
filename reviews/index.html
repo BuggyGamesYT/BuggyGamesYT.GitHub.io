@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      try { var t = localStorage.getItem("hark-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gear &amp; Reviews · Buggy Games YT</title>
+    <meta name="description" content="Honest gear reviews from Buggy Games YT: earbuds, cases, controllers and the stuff I actually use, with photos and comments." />
+    <link rel="canonical" href="https://buggygamesyt.github.io/reviews/" />
+    <meta property="og:title" content="Gear &amp; Reviews · Buggy Games YT" />
+    <meta property="og:description" content="Honest gear reviews from Buggy Games YT." />
+    <meta property="og:image" content="https://buggygamesyt.github.io/reviews/img/gear-review-test-image.png" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" />
+    <link rel="stylesheet" href="../hark.css" />
+    <style>
+      .rv-list { display: grid; gap: 28px; margin-top: 24px; }
+      .rv { position: relative; border-radius: var(--r-l); background: var(--fill-tertiary); overflow: hidden;
+        border: 1px solid rgba(176,38,255,.35); box-shadow: 0 0 0 1px rgba(0,229,255,.08), 0 8px 30px rgba(0,0,0,.45); }
+      .rv::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+        background: linear-gradient(90deg, #ff2bd6, #b026ff, #00e5ff, #00ff9c); }
+      .rv__img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: #0b0b0d; }
+      .rv__body { padding: 18px 20px 22px; }
+      .rv__body h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
+      .rv__meta { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--text-secondary); margin: 0 0 12px; }
+      .rv__stars { color: #ffd23f; letter-spacing: 2px; }
+      .rv__desc { white-space: pre-wrap; line-height: 1.55; margin: 0; }
+      .cm { margin-top: 20px; border-top: 1px dashed rgba(255,255,255,.14); padding-top: 16px; }
+      .cm h3 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: #00e5ff; }
+      .cm__list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+      .cm__item { background: rgba(0,0,0,.28); border-radius: var(--r-s); padding: 10px 12px; }
+      .cm__who { font-weight: 600; font-size: 14px; }
+      .cm__when { font-family: "Geist Mono", monospace; font-size: 11px; color: var(--text-secondary); margin-left: 6px; }
+      .cm__text { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+      .cm__empty { color: var(--text-secondary); font-size: 14px; margin: 0 0 14px; }
+      .cm form { display: grid; gap: 8px; }
+      .cm input, .cm textarea { font: inherit; font-size: 16px; color: inherit; padding: 10px 12px; border-radius: var(--r-s);
+        border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); outline: none; width: 100%; box-sizing: border-box; }
+      .cm textarea { min-height: 84px; resize: vertical; }
+      .cm input:focus, .cm textarea:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
+      .cm .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+      .cm button { justify-self: start; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+        color: #fff; background: #1a1a1e; border: 2px solid #b026ff; box-shadow: 0 0 12px rgba(176,38,255,.4); }
+      .cm button[disabled] { opacity: .5; cursor: wait; }
+      .cm__status { font-size: 14px; min-height: 1.2em; margin: 0; }
+      .cm__status.err { color: var(--fill-system-red); }
+      .cm__status.ok { color: var(--fill-system-green); }
+    </style>
+    <meta name="theme-color" content="#1d1d1f">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }</script>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <main class="main">
+        <div class="links" style="margin:24px 0 0"><a class="btn x-rgb" href="../index.html">← Back to Buggy Games YT</a></div>
+        <section class="section">
+          <div class="head">
+            <p class="head__eyebrow">Gear &amp; Reviews</p>
+            <h1>Gear &amp; Reviews</h1>
+            <p class="muted">The stuff I actually use, reviewed honestly. Leave a comment under any review.</p>
+          </div>
+          <div class="rv-list" id="reviews"><p class="muted">Loading reviews…</p></div>
+        </section>
+      </main>
+      <footer class="footer muted" style="padding:32px 0">Buggy Games YT · Stay positive and have a wonderful day.</footer>
+    </div>
+    <script src="site-config.js"></script>
+    <script>
+      (function () {
+        var C = window.BUGGY_CONFIG, box = document.getElementById("reviews");
+        var FS = "https://firestore.googleapis.com/v1/projects/" + C.firebase.projectId + "/databases/(default)/documents";
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        function when(iso) { try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
+
+        function loadComments(id, list, empty) {
+          fetch(FS + "/comments/" + encodeURIComponent(id) + "/items?pageSize=100&orderBy=createdAt%20desc&key=" + C.firebase.apiKey)
+            .then(function (r) { return r.ok ? r.json() : { documents: [] }; })
+            .then(function (d) {
+              list.textContent = "";
+              (d.documents || []).forEach(function (doc) {
+                var f = doc.fields || {};
+                list.appendChild(commentEl(f.name && f.name.stringValue, f.text && f.text.stringValue, f.createdAt && f.createdAt.timestampValue));
+              });
+              empty.hidden = list.children.length > 0;
+            }).catch(function () { empty.hidden = false; });
+        }
+        function commentEl(name, text, at) {
+          var li = el("li", "cm__item"), top = el("div");
+          top.appendChild(el("span", "cm__who", name || "Anon"));
+          top.appendChild(el("span", "cm__when", when(at)));
+          li.appendChild(top); li.appendChild(el("p", "cm__text", text || ""));
+          return li;
+        }
+
+        function commentBox(id) {
+          var wrap = el("div", "cm"), opened = Date.now();
+          wrap.appendChild(el("h3", null, "Comments"));
+          var list = el("ul", "cm__list"), empty = el("p", "cm__empty", "No comments yet. Be the first.");
+          wrap.appendChild(list); wrap.appendChild(empty);
+          var form = el("form"); form.setAttribute("novalidate", "");
+          var name = el("input"); name.placeholder = "Your name"; name.maxLength = 40; name.required = true; name.autocomplete = "nickname";
+          var text = el("textarea"); text.placeholder = "Say something nice…"; text.maxLength = 1000; text.required = true;
+          var hp = el("input", "hp"); hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); hp.name = "website";
+          var btn = el("button", null, "Post comment"); btn.type = "submit";
+          var status = el("p", "cm__status"); status.setAttribute("role", "status");
+          [name, text, hp, btn, status].forEach(function (n) { form.appendChild(n); });
+          form.addEventListener("submit", function (e) {
+            e.preventDefault(); status.className = "cm__status"; status.textContent = "";
+            if (!name.value.trim() || !text.value.trim()) { status.className = "cm__status err"; status.textContent = "Add your name and a comment."; return; }
+            btn.disabled = true; status.textContent = "Posting…";
+            fetch(C.api + "/submitComment", { method: "POST", headers: { "content-type": "application/json" },
+              body: JSON.stringify({ reviewId: id, name: name.value, text: text.value, website: hp.value, elapsed: Date.now() - opened }) })
+              .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (res) {
+                if (!res.ok) throw new Error();
+                list.insertBefore(commentEl(res.d.name, res.d.text, res.d.createdAt), list.firstChild);
+                empty.hidden = true; text.value = ""; status.className = "cm__status ok"; status.textContent = "Posted. Thanks!";
+              })
+              .catch(function () { status.className = "cm__status err"; status.textContent = "Comment could not be posted"; })
+              .then(function () { btn.disabled = false; });
+          });
+          wrap.appendChild(form);
+          loadComments(id, list, empty);
+          return wrap;
+        }
+
+        fetch("reviews.json?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (all) {
+          box.textContent = "";
+          if (!all.length) { box.appendChild(el("p", "muted", "No reviews yet. Soon.")); return; }
+          all.forEach(function (rv) {
+            var art = el("article", "rv"); art.id = rv.id;
+            var img = el("img", "rv__img"); img.src = rv.image; img.alt = rv.alt || rv.title; img.loading = "lazy"; img.width = 1344; img.height = 756;
+            art.appendChild(img);
+            var body = el("div", "rv__body");
+            body.appendChild(el("h2", null, rv.title));
+            var meta = el("p", "rv__meta");
+            if (rv.rating) { meta.appendChild(el("span", "rv__stars", "★★★★★".slice(0, rv.rating) + "☆☆☆☆☆".slice(0, 5 - rv.rating))); meta.appendChild(document.createTextNode("  ·  ")); }
+            meta.appendChild(document.createTextNode(when(rv.created)));
+            body.appendChild(meta);
+            body.appendChild(el("p", "rv__desc", rv.description));
+            body.appendChild(commentBox(rv.id));
+            art.appendChild(body); box.appendChild(art);
+          });
+          if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+        }).catch(function () { box.textContent = "Couldn't load reviews right now."; });
+      })();
+    </script>
+  </body>
+</html>
