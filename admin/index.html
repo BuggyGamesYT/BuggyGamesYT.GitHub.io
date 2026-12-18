@@ -52,7 +52,8 @@
 
       <div id="signedOut" class="card">
         <p>Sign in with the owner account.</p>
-        <button id="signIn">Sign in with Google</button>
+        <div id="gsiBtn" style="min-height:44px;margin-top:8px"></div>
+        <button class="ghost" id="signIn">Use popup sign-in instead</button>
         <p class="status" id="authStatus"></p>
       </div>
 
@@ -104,9 +105,10 @@
     </div>
 
     <script src="../reviews/site-config.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async></script>
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-      import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+      import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
       import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
       const C = window.BUGGY_CONFIG;
@@ -120,7 +122,23 @@
         say("authStatus", "Signing in…");
         try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { say("authStatus", "Sign-in failed: " + (e.code || e.message), "err"); }
       };
-      $("signOut").onclick = () => signOut(auth);
+      $("signOut").onclick = () => { try { google.accounts.id.disableAutoSelect(); } catch (e) {} signOut(auth); };
+
+      // Google sign-in on this site itself (works on phones that block the popup handoff).
+      function startGsi() {
+        if (!window.google || !google.accounts || !google.accounts.id) return setTimeout(startGsi, 200);
+        google.accounts.id.initialize({
+          client_id: C.googleClientId,
+          callback: async res => {
+            say("authStatus", "Signing in…");
+            try { await signInWithCredential(auth, GoogleAuthProvider.credential(res.credential)); }
+            catch (e) { say("authStatus", "Sign-in failed: " + (e.code || e.message), "err"); }
+          },
+          ux_mode: "popup", use_fedcm_for_prompt: true
+        });
+        google.accounts.id.renderButton($("gsiBtn"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with" });
+      }
+      if (C.googleClientId) startGsi();
 
       onAuthStateChanged(auth, async user => {
         if (!user) { $("app").hidden = true; $("signedOut").hidden = false; $("who").textContent = "Owner only."; return; }

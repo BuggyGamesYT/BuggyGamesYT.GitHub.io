@@ -7,5 +7,6 @@ window.BUGGY_CONFIG = {
     projectId: "bugsquash-leaderboard",
     appId: "1:994054431148:web:1c1f0422d00a450db85a09"
   },
-  api: "https://buggy-comments.buggygamesyt.workers.dev"
+  api: "https://buggy-comments.buggygamesyt.workers.dev",
+  googleClientId: "994054431148-tlmqs3mv4fjolf0ubd1dc5u1m3sk6npd.apps.googleusercontent.com"
 };

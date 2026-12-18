@@ -61,9 +61,11 @@
     var sections = [].slice.call(doc.querySelectorAll("section[data-nav]"));
     var header = doc.querySelector("header.nav[data-auto]");
     if (header) {
-      header.innerHTML = '<nav class="seg" aria-label="Sections">' +
+      header.innerHTML = '<button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-seg">' +
+        '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Menu</span></button>' +
+        '<nav class="seg" id="nav-seg" aria-label="Sections">' +
         each(sections, function (s) { return '<a href="#' + esc(s.id) + '">' + esc(s.getAttribute("data-nav")) + "</a>"; }) + "</nav>" +
-        '<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme"></button>';
+        '<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme"><span class="theme-btn__icon" aria-hidden="true"></span><span>Theme</span></button>';
     }
     [].slice.call(doc.querySelectorAll(".foot nav[data-auto]")).forEach(function (n) {
       n.innerHTML = '<a href="#top">Top</a>' + each(sections, function (s) { return '<a href="#' + esc(s.id) + '">' + esc(s.getAttribute("data-nav")) + "</a>"; });
@@ -112,6 +114,16 @@
       label();
     });
     label();
+
+    var menu = doc.getElementById("menu-btn"), nav = doc.querySelector("header.nav");
+    if (menu && nav) {
+      var setOpen = function (open) { nav.classList.toggle("is-open", open); menu.setAttribute("aria-expanded", open ? "true" : "false"); };
+      menu.addEventListener("click", function (e) { e.stopPropagation(); setOpen(!nav.classList.contains("is-open")); });
+      nav.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".seg a")) setOpen(false); });
+      doc.addEventListener("click", function (e) { if (!nav.contains(e.target)) setOpen(false); });
+      doc.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+      window.addEventListener("resize", function () { if (window.innerWidth >= 768) setOpen(false); }, { passive: true });
+    }
 
     var seg = doc.querySelector(".seg");
     if (seg) {
