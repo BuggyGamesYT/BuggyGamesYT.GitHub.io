@@ -118,11 +118,15 @@
               body: JSON.stringify({ reviewId: id, name: name.value, text: text.value, website: hp.value, elapsed: Date.now() - opened }) })
               .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
               .then(function (res) {
-                if (!res.ok) throw new Error();
+                if (!res.ok) { var er = new Error(res.d.reason || ("HTTP error")); er.shown = true; throw er; }
                 list.insertBefore(commentEl(res.d.name, res.d.text, res.d.createdAt), list.firstChild);
                 empty.hidden = true; text.value = ""; status.className = "cm__status ok"; status.textContent = "Posted. Thanks!";
               })
-              .catch(function () { status.className = "cm__status err"; status.textContent = "Comment could not be posted"; })
+              .catch(function (err) {
+                // Temporary debug: show why (reason codes never reveal blacklist words).
+                status.className = "cm__status err";
+                status.textContent = "Comment could not be posted" + (err && err.message ? " (" + (err.shown ? err.message : "network: " + err.message) + ")" : "");
+              })
               .then(function () { btn.disabled = false; });
           });
           wrap.appendChild(form);
