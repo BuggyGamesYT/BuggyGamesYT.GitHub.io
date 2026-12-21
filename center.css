@@ -76,3 +76,9 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-rgb::before, .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation-duration: 4s !important; animation-timing-function: linear !important; }
 .x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-duration: 6s !important; animation-timing-function: linear !important; }
 .x-rgb:not(.btn)::after { animation: none !important; }
+/* Phone Menu: a small black diamond centered on each divider line (Buggy, 2026-12-21) */
+@media (max-width: 767px) {
+  .nav .seg a + a::before { content: "" !important; position: absolute; top: 1px; left: 50%; width: 8px; height: 8px; padding: 0;
+    transform: translate(-50%, -50%) rotate(45deg); background: #000; border: 1px solid rgba(255,255,255,.7); border-radius: 1px;
+    -webkit-mask: none; mask: none; animation: none; z-index: 2; pointer-events: none; inset: auto; top: 1px; left: 50%; }
+}
