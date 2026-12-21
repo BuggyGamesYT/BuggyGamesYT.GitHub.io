@@ -45,5 +45,16 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-outline[data-n] { -webkit-text-fill-color: transparent; }
 .x-outline[data-n]::after { -webkit-text-fill-color: #fff; color: #fff; }
 .btn .x-outline[data-n], .hero__eyebrow .x-outline[data-n] { -webkit-text-stroke-width: 3px; }
-/* Top bar: black outline wrapped in a white outline (Buggy, 2026-12-21) */
-.nav { border: 2px solid #000 !important; outline: 2px solid #fff !important; outline-offset: 0; }
+/* Top bar and its buttons: moving black-and-white ring, like the rainbow rings (Buggy, 2026-12-21) */
+@property --bw-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes bw-spin { to { --bw-angle: 360deg; } }
+.nav, .menu-btn, .theme-btn, .nav .seg a { position: relative; isolation: isolate; }
+.nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before {
+  content: ""; position: absolute; inset: 0; padding: 3px; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--bw-angle), #fff, #000, #fff, #000, #fff);
+  animation: bw-spin 3s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.menu-btn::before, .theme-btn::before, .nav .seg a::before { padding: 2px; }
+.nav { border-color: transparent !important; }
+@media (prefers-reduced-motion: reduce) { .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation: none; } }
