@@ -44,3 +44,4 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 @media (prefers-reduced-motion: reduce) { .stat__fig[data-n], .x-outline[data-n] { animation: none; } }
 .x-outline[data-n] { -webkit-text-fill-color: transparent; }
 .x-outline[data-n]::after { -webkit-text-fill-color: #fff; color: #fff; }
+.btn .x-outline[data-n], .hero__eyebrow .x-outline[data-n] { -webkit-text-stroke-width: 3px; }
