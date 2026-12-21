@@ -119,6 +119,8 @@
       @media (prefers-reduced-motion: reduce) {
         .x-rgb::before, .x-rgb:not(.btn)::after, .btn.x-rgb, .btn.x-rgb::before { animation: none; }
       }
+      /* Green version of the circling ring (Xbox stats button) */
+      .x-rgb.x-green { --x-rgb: conic-gradient(from var(--x-angle, 0deg), #0e7a0d, #39ff14, #b7ff3c, #00ff9c, #1db954, #7fff00, #0e7a0d); color: #7dff4a; font-size: 13px; }
       /* Glitch bursts: a full-viewport overlay above the page, never catching taps. */
       .x-glitch {
         position: fixed;
@@ -300,7 +302,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Xbox</th><td><span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">BuggyGamesYT <a class="btn x-rgb" href="xbox/" style="font-size:13px" aria-label="See my Xbox stats">Xbox stats</a></span></td><td class="muted"></td></tr>
+                <tr><th scope="row">Xbox</th><td>BuggyGamesYT</td><td class="muted"><a class="btn x-rgb x-green" href="xbox/" aria-label="See my Xbox stats">Xbox stats</a></td></tr>
                 <tr><th scope="row">PlayStation</th><td>BuggyGamesYT</td><td class="muted"></td></tr>
                 <tr><th scope="row">PC</th><td>BuggyGamesYT</td><td class="muted"></td></tr>
                 <tr><th scope="row">Nintendo Switch</th><td>GameBugsYT</td><td class="muted">Friend code SW-5875-9551-6499</td></tr>
