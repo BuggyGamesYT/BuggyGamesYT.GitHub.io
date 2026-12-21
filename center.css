@@ -21,3 +21,7 @@ img, .cards__media, .x-avatar-ring, .xb__logo, .hero__img { margin-left: auto; m
 .chk { display: flex; justify-content: center; }
 input, textarea, select { text-align: left; }
 input[type="search"], .pick__search, .rv-search { text-align: center; margin-left: auto; margin-right: auto; }
+/* Games & Apps picker: tiles sit side by side in centered rows */
+.pick__grid { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 14px 10px; }
+.pick__grid > .pick__tile { flex: 0 0 84px; width: 84px; margin: 0; }
+.pick__grid > .pick__tile[hidden] { display: none !important; }
