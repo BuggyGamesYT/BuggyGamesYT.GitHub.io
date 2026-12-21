@@ -82,8 +82,8 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='%23000'/%3E%3C/svg%3E"),
                       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='%23000'/%3E%3C/svg%3E");
     background-repeat: no-repeat, no-repeat;
-    background-position: 16% 50%, 84% 50%;
-    background-size: 10px 10px, 10px 10px;
+    background-position: calc(var(--dl, 25%) - 7px) 50%, calc(var(--dr, 75%) - 7px) 50%;
+    background-size: 14px 14px, 14px 14px;
   }
   :root[data-theme="dark"] .nav .seg a { background-color: transparent; }
 }
