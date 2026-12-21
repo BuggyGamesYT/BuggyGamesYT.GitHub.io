@@ -87,3 +87,5 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
   }
   :root[data-theme="dark"] .nav .seg a { background-color: transparent; }
 }
+/* Phone top bar: Menu and Theme pushed apart toward the ends (Buggy, 2026-12-21) */
+@media (max-width: 767px) { .nav { justify-content: space-between !important; padding-inline: 8px !important; } }
