@@ -1,0 +1,23 @@
+/* Site-wide centering (Buggy, 2026-12-21): every line of text and every button centered.
+   Loaded last on the site pages so it wins over hark.css and page styles. Text fields stay left so typing reads normally. */
+body, .main, .page, .section, .hero, .hero__copy, .head, .head > *, .prose, .callout, .callout__lead, .band, .aside,
+.cards, .cards > *, .links, .stats, .stat, .pair, .pair > *, .foot, .card, .xb, .xb *, .rv-list, .rv-list *, .steps,
+h1, h2, h3, h4, h5, h6, p, li, dt, dd, td, th, caption, figcaption, label, legend, small, blockquote, .muted, .fineprint,
+.hint, .status, .rv-count, .pick, .pick__label, .pick__none { text-align: center !important; }
+.head { justify-items: center !important; }
+.head__sub, .hero__sub, .prose, p, .callout__lead { margin-left: auto !important; margin-right: auto !important; justify-self: center !important; }
+.head__sub { text-align: center !important; }
+ul, ol { list-style-position: inside; padding-left: 0 !important; }
+.hero { align-items: center !important; }
+.hero__copy, .hero__meta, .callout__head, .stat, .links, .cards > *, .pick, .xb__top, .tabs, .steps, .bf, .chk,
+.table-wrap td, .table-wrap th { justify-content: center !important; justify-items: center !important; }
+.hero__meta, .callout__head, .links, .tabs { flex-wrap: wrap; }
+/* Any box holding buttons lays them out in the middle */
+:where(div, p, section, header, footer, form, td, li, nav:not(.nav)):has(> .btn, > button, > a.btn) { justify-content: center !important; text-align: center !important; }
+.btn, button { margin-left: auto; margin-right: auto; }
+:where(div, p, td, li, form):has(> .btn ~ .btn, > button ~ button, > .btn ~ button, > button ~ .btn) > .btn,
+:where(div, p, td, li, form):has(> .btn ~ .btn, > button ~ button, > .btn ~ button, > button ~ .btn) > button { margin-left: 4px; margin-right: 4px; }
+img, .cards__media, .x-avatar-ring, .xb__logo, .hero__img { margin-left: auto; margin-right: auto; }
+.chk { display: flex; justify-content: center; }
+input, textarea, select { text-align: left; }
+input[type="search"], .pick__search, .rv-search { text-align: center; margin-left: auto; margin-right: auto; }
