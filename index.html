@@ -373,8 +373,10 @@
         });
 
         function resize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          W = window.innerWidth; H = window.innerHeight;
+          dpr = 1; // pixel art: full resolution is not needed, and 1x is 4x cheaper on phones
+          var nw = window.innerWidth, nh = window.innerHeight;
+          if (W && nw === W && Math.abs(nh - H) < 120) return; // ignore the phone address bar sliding
+          W = nw; H = nh;
           canvas.width = Math.round(W * dpr);
           canvas.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -419,8 +421,8 @@
           }
           it.x = x; it.y = y; it.c = c; it.dx = 0;
           it.a = rand(0.4, 0.9);
-          it.glow = Math.random() < 0.35 ? rand(4, 12) : 0;
-          it.blend = Math.random() < 0.5 ? "screen" : "lighter";
+          it.glow = 0; // no canvas shadow blur: it was the main cause of lag during bursts
+          it.blend = "source-over";
           if (!it.life) it.life = ri(2, 6);
           it.on = true;
           return it;
@@ -430,7 +432,7 @@
           var p = (t - burst.start) / (burst.end - burst.start);
           // Ramp in, hold, ramp out.
           var env = Math.min(1, p * 5, (1 - p) * 4);
-          var target = Math.round((burst.mini ? 18 : 55) * env * Math.min(1.4, Math.max(0.6, W / 900)));
+          var target = Math.round((burst.mini ? 10 : 30) * env * Math.min(1.4, Math.max(0.6, W / 900)));
           for (var i = items.length - 1; i >= 0; i--) {
             var it = items[i];
             if (--it.life <= 0) { items.splice(i, 1); continue; }
@@ -460,8 +462,6 @@
             var x = Math.round(it.x + it.dx), y = Math.round(it.y);
             ctx.globalCompositeOperation = it.blend;
             ctx.globalAlpha = it.a;
-            ctx.shadowBlur = it.glow;
-            ctx.shadowColor = it.c;
             ctx.fillStyle = it.c;
             if (it.k === "bar" || it.k === "spark") {
               ctx.fillRect(x, y, it.w, it.h);
@@ -541,7 +541,7 @@
         }
 
         resize();
-        window.addEventListener("resize", resize);
+        var rzT = 0; window.addEventListener("resize", function () { clearTimeout(rzT); rzT = setTimeout(resize, 200); });
         document.addEventListener("visibilitychange", function () { visible = !document.hidden; update(); });
         if (motion.addEventListener) motion.addEventListener("change", update);
         else if (motion.addListener) motion.addListener(update);
@@ -583,7 +583,7 @@
           var r = hero.getBoundingClientRect();
           W = Math.max(1, r.width);
           H = Math.max(1, r.height);
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          dpr = 1;
           canvas.width = Math.round(W * dpr);
           canvas.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
