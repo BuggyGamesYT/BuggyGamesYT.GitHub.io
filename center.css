@@ -34,11 +34,13 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .stat__label, .stat__fig { text-align: center !important; }
 /* Homepage stat numbers: moving RGB outline around each digit (Buggy, 2026-12-21) */
 @keyframes stat-rgb-move { to { background-position: 300% 50%; } }
-.stat__fig[data-n] { position: relative; display: inline-block; color: transparent !important;
+.stat__fig[data-n], .x-outline[data-n] { position: relative; display: inline-block; color: transparent !important;
   -webkit-text-stroke: 5px transparent; paint-order: stroke fill;
   background: linear-gradient(90deg, #ff0040, #ff8a00, #ffe600, #39ff88, #00e5ff, #3d5afe, #b026ff, #ff0040) 0 50% / 300% 100%;
   -webkit-background-clip: text; background-clip: text; animation: stat-rgb-move 3s linear infinite;
   filter: drop-shadow(0 0 6px rgba(176, 38, 255, .35)); }
-.stat__fig[data-n]::after { content: attr(data-n); position: absolute; inset: 0; color: var(--text-primary, #fff);
+.stat__fig[data-n]::after, .x-outline[data-n]::after { content: attr(data-n); position: absolute; inset: 0; color: var(--text-primary, #fff);
   -webkit-text-stroke: 0; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
-@media (prefers-reduced-motion: reduce) { .stat__fig[data-n] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .stat__fig[data-n], .x-outline[data-n] { animation: none; } }
+.x-outline[data-n] { -webkit-text-fill-color: transparent; }
+.x-outline[data-n]::after { -webkit-text-fill-color: #fff; color: #fff; }
