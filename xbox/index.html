@@ -145,6 +145,21 @@
       @keyframes xb-logo { 0%,93%,100% { transform: none; filter: none; } 94% { transform: translate(3px,-2px) skewX(-6deg); filter: hue-rotate(40deg) saturate(1.6); } 96% { transform: translate(-3px,1px); filter: drop-shadow(3px 0 #ff2bd6) drop-shadow(-3px 0 #00e5ff); } }
       .x-glitch { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2147483000; pointer-events: none; }
       @media (prefers-reduced-motion: reduce) { .xb::before, .xb::after, .xb__glitch::before, .xb__glitch::after, .xb__logo { animation: none; } .x-glitch { display: none; } }
+      /* Phones: use the full screen width */
+      @media (max-width: 599px) {
+        .page { padding-inline: 8px; }
+        .section { padding-inline: 0; }
+        .xb { margin-top: 16px; }
+        .xb__top { padding: 18px 14px 4px; gap: 10px; }
+        .xb__logo { width: 58px; height: 58px; }
+        .xb__upd { margin: 12px 14px 0; }
+        .xb__sec { padding: 16px 14px 4px; }
+        .xb__grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .xb__stat { padding: 12px; }
+        .xb__num { font-size: 24px; }
+        .xb__lbl { font-size: 13.5px; }
+        .xb__list li { padding: 10px; font-size: 16px; }
+      }
     </style>
     <meta name="theme-color" content="#1d1d1f">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
