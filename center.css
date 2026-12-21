@@ -29,3 +29,6 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .table-wrap caption, .table-wrap th, .table-wrap td, .table-wrap td *, .table-wrap th * { text-align: left !important; }
 .table-wrap td, .table-wrap th, .table-wrap td > div { justify-content: revert-layer !important; justify-items: revert-layer !important; }
 .table-wrap .btn { margin-left: 0; margin-right: 0; }
+/* Homepage channel stats: name on top, number underneath, centered (Buggy, 2026-12-21) */
+.stat { display: flex !important; flex-direction: column-reverse !important; align-items: center !important; justify-content: center !important; gap: 4px !important; text-align: center !important; }
+.stat__label, .stat__fig { text-align: center !important; }
