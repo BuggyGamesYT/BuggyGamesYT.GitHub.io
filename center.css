@@ -67,3 +67,9 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-off, .x-off::before, .x-off::after { animation-play-state: paused !important; }
 .x-hidden *, .x-hidden *::before, .x-hidden *::after { animation-play-state: paused !important; }
 .nav .seg a { justify-content: center !important; text-align: center !important; }
+/* Phone Menu dropdown: no ring around each item, just a short centered line between items (Buggy, 2026-12-21) */
+@media (max-width: 767px) {
+  .nav .seg a::before { content: none !important; }
+  .nav .seg a + a::after { content: ""; position: absolute; top: 0; left: 50%; width: 36%; height: 2px; transform: translateX(-50%);
+    border-radius: 2px; background: linear-gradient(90deg, transparent, currentColor 20%, currentColor 80%, transparent); opacity: .35; pointer-events: none; }
+}
