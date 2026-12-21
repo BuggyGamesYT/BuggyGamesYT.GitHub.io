@@ -66,3 +66,4 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-timing-function: steps(30) !important; }
 .x-off, .x-off::before, .x-off::after { animation-play-state: paused !important; }
 .x-hidden *, .x-hidden *::before, .x-hidden *::after { animation-play-state: paused !important; }
+.nav .seg a { justify-content: center !important; text-align: center !important; }
