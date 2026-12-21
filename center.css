@@ -62,8 +62,6 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 /* Performance (Buggy said the page was laggy, 2026-12-21): fewer repaints per second, no filters on animated text,
    and animations pause while off screen (.x-off is set by a small observer script). */
 .stat__fig[data-n], .x-outline[data-n] { filter: none !important; }
-.x-rgb::before, .x-rgb::after, .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation-timing-function: steps(40) !important; }
-.x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-timing-function: steps(30) !important; }
 .x-off, .x-off::before, .x-off::after { animation-play-state: paused !important; }
 .x-hidden *, .x-hidden *::before, .x-hidden *::after { animation-play-state: paused !important; }
 .nav .seg a { justify-content: center !important; text-align: center !important; }
@@ -73,3 +71,8 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
   .nav .seg a + a::after { content: ""; position: absolute; top: 0; left: 50%; width: 36%; height: 2px; transform: translateX(-50%);
     border-radius: 2px; background: linear-gradient(90deg, transparent, currentColor 20%, currentColor 80%, transparent); opacity: .35; pointer-events: none; }
 }
+/* Smooth, slow motion everywhere, matching the big video cards (Buggy, 2026-12-21).
+   Kept cheap: card glows hold still (a blurred glow is the costliest thing to animate), everything pauses off screen. */
+.x-rgb::before, .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation-duration: 4s !important; animation-timing-function: linear !important; }
+.x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-duration: 6s !important; animation-timing-function: linear !important; }
+.x-rgb:not(.btn)::after { animation: none !important; }
