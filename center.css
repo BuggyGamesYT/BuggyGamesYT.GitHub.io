@@ -25,3 +25,7 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .pick__grid { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 14px 10px; }
 .pick__grid > .pick__tile { flex: 0 0 84px; width: 84px; margin: 0; }
 .pick__grid > .pick__tile[hidden] { display: none !important; }
+/* Homepage "Play with me" table: back to its original left-aligned layout (Buggy, 2026-12-21) */
+.table-wrap caption, .table-wrap th, .table-wrap td, .table-wrap td *, .table-wrap th * { text-align: left !important; }
+.table-wrap td, .table-wrap th, .table-wrap td > div { justify-content: revert-layer !important; justify-items: revert-layer !important; }
+.table-wrap .btn { margin-left: 0; margin-right: 0; }
