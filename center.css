@@ -59,3 +59,10 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .menu-btn::before, .theme-btn::before, .nav .seg a::before { padding: 2px; }
 .nav { border-color: transparent !important; }
 @media (prefers-reduced-motion: reduce) { .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation: none; } }
+/* Performance (Buggy said the page was laggy, 2026-12-21): fewer repaints per second, no filters on animated text,
+   and animations pause while off screen (.x-off is set by a small observer script). */
+.stat__fig[data-n], .x-outline[data-n] { filter: none !important; }
+.x-rgb::before, .x-rgb::after, .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation-timing-function: steps(40) !important; }
+.x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-timing-function: steps(30) !important; }
+.x-off, .x-off::before, .x-off::after { animation-play-state: paused !important; }
+.x-hidden *, .x-hidden *::before, .x-hidden *::after { animation-play-state: paused !important; }
