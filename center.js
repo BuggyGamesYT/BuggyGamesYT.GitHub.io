@@ -14,11 +14,15 @@
   function place() {
     var links = seg.querySelectorAll("a"); if (!links.length) return;
     var a = links[0].getBoundingClientRect(); if (!a.width) return;
+    var bl = parseFloat(getComputedStyle(links[0]).borderLeftWidth) || 0;
     var mr = m.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    seg.style.setProperty("--dl", (mr.left + mr.width / 2 - a.left) + "px");
-    seg.style.setProperty("--dr", (tr.left + tr.width / 2 - a.left) + "px");
+    seg.style.setProperty("--dl", (mr.left + mr.width / 2 - a.left - bl) + "px");
+    seg.style.setProperty("--dr", (tr.left + tr.width / 2 - a.left - bl) + "px");
   }
-  m.addEventListener("click", function () { requestAnimationFrame(place); });
+  function later() { requestAnimationFrame(place); setTimeout(place, 120); setTimeout(place, 350); }
+  m.addEventListener("click", later);
+  var hdr = document.querySelector("header.nav");
+  if (hdr && window.MutationObserver) new MutationObserver(later).observe(hdr, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", function () { requestAnimationFrame(place); });
   place();
 })();
