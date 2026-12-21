@@ -257,7 +257,7 @@
         });
 
         function resize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          dpr = 1;
           W = window.innerWidth; H = window.innerHeight;
           canvas.width = Math.round(W * dpr);
           canvas.height = Math.round(H * dpr);
@@ -303,8 +303,8 @@
           }
           it.x = x; it.y = y; it.c = c; it.dx = 0;
           it.a = rand(0.4, 0.9);
-          it.glow = Math.random() < 0.35 ? rand(4, 12) : 0;
-          it.blend = Math.random() < 0.5 ? "screen" : "lighter";
+          it.glow = 0;
+          it.blend = "source-over";
           if (!it.life) it.life = ri(2, 6);
           it.on = true;
           return it;
@@ -314,7 +314,7 @@
           var p = (t - burst.start) / (burst.end - burst.start);
           // Ramp in, hold, ramp out.
           var env = Math.min(1, p * 5, (1 - p) * 4);
-          var target = Math.round((burst.mini ? 18 : 55) * env * Math.min(1.4, Math.max(0.6, W / 900)));
+          var target = Math.round((burst.mini ? 10 : 30) * env * Math.min(1.4, Math.max(0.6, W / 900)));
           for (var i = items.length - 1; i >= 0; i--) {
             var it = items[i];
             if (--it.life <= 0) { items.splice(i, 1); continue; }
@@ -344,8 +344,6 @@
             var x = Math.round(it.x + it.dx), y = Math.round(it.y);
             ctx.globalCompositeOperation = it.blend;
             ctx.globalAlpha = it.a;
-            ctx.shadowBlur = it.glow;
-            ctx.shadowColor = it.c;
             ctx.fillStyle = it.c;
             if (it.k === "bar" || it.k === "spark") {
               ctx.fillRect(x, y, it.w, it.h);
