@@ -45,3 +45,5 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-outline[data-n] { -webkit-text-fill-color: transparent; }
 .x-outline[data-n]::after { -webkit-text-fill-color: #fff; color: #fff; }
 .btn .x-outline[data-n], .hero__eyebrow .x-outline[data-n] { -webkit-text-stroke-width: 3px; }
+/* Top bar: black outline wrapped in a white outline (Buggy, 2026-12-21) */
+.nav { border: 2px solid #000 !important; outline: 2px solid #fff !important; outline-offset: 0; }
