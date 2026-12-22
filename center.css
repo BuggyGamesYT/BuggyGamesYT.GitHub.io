@@ -78,12 +78,12 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 @media (max-width: 767px) {
   /* Pixel coffins (Buggy's image, coffin-l/r.png) on each side, foot pointing at the word, centered under Menu and Theme (--dl/--dr set by center.js) */
   .nav .seg a::before, .nav .seg a::after { content: "" !important; position: absolute;
-    width: 40px; height: 22px; padding: 0; inset: auto; top: 50%; left: calc(var(--dl, 25%) - 16px); transform: translate(-50%, -50%); background: url(coffin-l.png) center / contain no-repeat; opacity: 1;
+    width: 40px; height: 22px; padding: 0; inset: auto; top: 50%; left: var(--dl, 25%); transform: translate(-50%, -50%); background: url(coffin-l.png) center / contain no-repeat; opacity: 1;
     -webkit-mask: none; mask: none; animation: none; font-size: 22px; line-height: 1; border-radius: 0; pointer-events: none; }
-  .nav .seg a::after { left: calc(var(--dr, 75%) + 16px); background-image: url(coffin-r.png); }
+  .nav .seg a::after { left: var(--dr, 75%); background-image: url(coffin-r.png); }
   .nav .seg a + a { background-image: linear-gradient(90deg, transparent, rgba(128,128,128,.55) 20%, rgba(128,128,128,.55) 80%, transparent);
     background-size: 36% 2px; background-position: 50% 0; background-repeat: no-repeat; }
   :root[data-theme="dark"] .nav .seg a { background-color: transparent; }
 }
 /* Phone top bar: Menu and Theme pushed apart toward the ends (Buggy, 2026-12-21) */
-@media (max-width: 767px) { header.nav.nav.nav { justify-content: space-between !important; padding-inline: 34px !important; } header.nav > button { margin: 0 !important; } }
+@media (max-width: 767px) { header.nav.nav.nav { justify-content: space-between !important; padding-inline: 18px !important; } header.nav > button { margin: 0 !important; } }
