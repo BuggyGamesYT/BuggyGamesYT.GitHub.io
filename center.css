@@ -68,23 +68,21 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 /* Phone Menu dropdown: no ring around each item, just a short centered line between items (Buggy, 2026-12-21) */
 @media (max-width: 767px) {
   .nav .seg a::before { content: none !important; }
-  .nav .seg a + a::after { content: ""; position: absolute; top: 0; left: 50%; width: 36%; height: 2px; transform: translateX(-50%);
-    border-radius: 2px; background: linear-gradient(90deg, transparent, currentColor 20%, currentColor 80%, transparent); opacity: .35; pointer-events: none; }
 }
 /* Smooth, slow motion everywhere, matching the big video cards (Buggy, 2026-12-21).
    Kept cheap: card glows hold still (a blurred glow is the costliest thing to animate), everything pauses off screen. */
 .x-rgb::before, .nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before { animation-duration: 4s !important; animation-timing-function: linear !important; }
 .x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-duration: 6s !important; animation-timing-function: linear !important; }
 .x-rgb:not(.btn)::after { animation: none !important; }
-/* Phone Menu: a small black diamond on each side of every item, vertically centered (Buggy, 2026-12-21) */
+/* Phone Menu: coffin emoji on each side of every item + short divider lines (Buggy, 2026-12-21) */
 @media (max-width: 767px) {
-  .nav .seg a {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 16'%3E%3Cpath d='M0 4 12 0 44 5 44 11 12 16 0 12z' fill='%23000'/%3E%3C/svg%3E"),
-                      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 16'%3E%3Cpath d='M44 4 32 0 0 5 0 11 32 16 44 12z' fill='%23000'/%3E%3C/svg%3E");
-    background-repeat: no-repeat, no-repeat;
-    background-position: calc(var(--dl, 25%) - 22px) 50%, calc(var(--dr, 75%) - 22px) 50%;
-    background-size: 44px 16px, 44px 16px;
-  }
+  /* Coffin emoji on each side, centered under Menu and Theme (--dl/--dr set by center.js) */
+  .nav .seg a::before, .nav .seg a::after { content: "\26B0\FE0F" !important; position: absolute;
+    width: auto; height: auto; padding: 0; inset: auto; top: 50%; left: var(--dl, 25%); transform: translate(-50%, -50%); background: none; opacity: 1;
+    -webkit-mask: none; mask: none; animation: none; font-size: 22px; line-height: 1; border-radius: 0; pointer-events: none; }
+  .nav .seg a::after { left: var(--dr, 75%); }
+  .nav .seg a + a { background-image: linear-gradient(90deg, transparent, rgba(128,128,128,.55) 20%, rgba(128,128,128,.55) 80%, transparent);
+    background-size: 36% 2px; background-position: 50% 0; background-repeat: no-repeat; }
   :root[data-theme="dark"] .nav .seg a { background-color: transparent; }
 }
 /* Phone top bar: Menu and Theme pushed apart toward the ends (Buggy, 2026-12-21) */
