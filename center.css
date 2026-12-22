@@ -86,3 +86,8 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 }
 /* Phone top bar: Menu and Theme pushed apart toward the ends (Buggy, 2026-12-21) */
 @media (max-width: 767px) { header.nav.nav.nav { justify-content: space-between !important; padding-inline: 18px !important; } header.nav > button { margin: 0 !important; } }
+/* Phone Menu: coffins sit on the 6 divider lines (between items), not beside each item (Buggy, 2026-12-21) */
+@media (max-width: 767px) {
+  .nav .seg a:first-child::before, .nav .seg a:first-child::after { content: none !important; }
+  .nav .seg a + a::before, .nav .seg a + a::after { top: 4px !important; }
+}
