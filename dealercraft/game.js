@@ -2817,7 +2817,7 @@ function updateMobs(dt, t) {
     const chase = (d.hostile || (m.type === 'cop' && wanted > 0)) && !(m.calm > 0) && dist < (m.type === 'cop' ? 30 : 18) && player.alive && canHurtPlayer() && !(m.type === 'cop' && player.car);
     if (m.type === 'cop') speed = wanted > 0 ? 3.4 : 1.2;
     if (m.joint) { m.puff = (m.puff ?? Math.random() * 3) - dt; if (m.puff <= 0) { m.puff = 2.5 + Math.random() * 3; const w = new THREE.Vector3(); m.joint.getWorldPosition(w); smokePuff(w.x, w.y, w.z, 4); } }
-    const wild = (d.ai || m.tamed) ? wildAI(m, d, dt, dist, t) : null;
+    const wild = (d.npcCtl || m.tamed) ? wildBrain(m, d, dt, dist, t) : null;
     if (wild) { mx = wild[0]; mz = wild[1]; speed = wild[2]; }
     else if (chase) {
       const dx = pp.x - p.x, dz = pp.z - p.z, dd = Math.hypot(dx, dz) || 1;
@@ -2939,7 +2939,7 @@ function updateSmoke(dt) {
   }
 }
 
-// ---- cars: 2 seats (driver + passenger); AI cars follow the lanes, police chase you when you're wanted
+// ---- cars: 2 seats (driver + passenger); traffic cars follow the lanes, police chase you when you're wanted
 const cars = [];
 const CAR_COLS = [0xd2302a, 0x2a6ad2, 0xf2f2f2, 0x222428, 0x3fa34d, 0xf2c21a, 0x8a8e94, 0x7a2ad2, 0xff7a1a];
 const glassMat = new THREE.MeshLambertMaterial({ color: 0x9ad0ff, transparent: true, opacity: 0.35, depthWrite: false });
@@ -2973,7 +2973,7 @@ const laneCoord = (t, dir, strip) => (dir % 2 === 1 ? t.x0 : t.z0) + strip * 16 
 const DIRV = [[1, 0], [0, 1], [-1, 0], [0, -1]], dirHead = d => Math.atan2(DIRV[d][0], DIRV[d][1]);
 function spawnCar(t, opts) {
   const kind = opts.kind || 'car', parts = buildCar(kind, opts.people ?? 0);
-  const c = { ...parts, kind, t, dir: opts.dir ?? 1, strip: opts.strip ?? 0, ai: !!opts.ai, speed: 0, head: opts.head ?? dirHead(opts.dir ?? 1), spot: opts.spot || null, x: opts.x, z: opts.z, y: t.base + 1, honk: 0, vy: 0 };
+  const c = { ...parts, kind, t, dir: opts.dir ?? 1, strip: opts.strip ?? 0, npcCtl: !!opts.npcCtl, speed: 0, head: opts.head ?? dirHead(opts.dir ?? 1), spot: opts.spot || null, x: opts.x, z: opts.z, y: t.base + 1, honk: 0, vy: 0 };
   c.g.position.set(c.x, c.y, c.z); c.g.rotation.y = c.head; scene.add(c.g); cars.push(c); if (data.has(ckey(fdiv(Math.floor(c.x), CH), fdiv(Math.floor(c.z), CH)))) snapCarGround(c); return c;
 }
 // settle a car onto the ground: highest block top under its centre / wheels, at or below where it is now
@@ -3004,9 +3004,9 @@ function updateCars(dt, t) {
   for (const c of [...cars]) {
     const d = Math.hypot(c.x - pp.x, c.z - pp.z);
     if (c !== player.car && d > 110) { removeCar(c); continue; }
-    if (c.lights.length) { const on = wanted > 0 || c.ai; const f = Math.floor(t * 6) % 2; c.lights[0].material.emissive.setHex(on && f ? 0xff0000 : 0x200000); c.lights[1].material.emissive.setHex(on && !f ? 0x0030ff : 0x000020); }
+    if (c.lights.length) { const on = wanted > 0 || c.npcCtl; const f = Math.floor(t * 6) % 2; c.lights[0].material.emissive.setHex(on && f ? 0xff0000 : 0x200000); c.lights[1].material.emissive.setHex(on && !f ? 0x0030ff : 0x000020); }
     if (c === player.car) { driveCar(c, dt); continue; }
-    if (!c.ai) { if (!c.snapped && data.has(ckey(fdiv(Math.floor(c.x), CH), fdiv(Math.floor(c.z), CH)))) snapCarGround(c); continue; }
+    if (!c.npcCtl) { if (!c.snapped && data.has(ckey(fdiv(Math.floor(c.x), CH), fdiv(Math.floor(c.z), CH)))) snapCarGround(c); continue; }
     const chasing = c.kind === 'police' && wanted > 0 && d < 45 && canHurtPlayer();
     if (chasing) {   // police: head straight for you, stop close by and let a cop out
       const want = Math.atan2(pp.x - c.x, pp.z - c.z); let dh = ((want - c.head + Math.PI * 3) % (Math.PI * 2)) - Math.PI; c.head += Math.max(-2.5 * dt, Math.min(2.5 * dt, dh));
@@ -3069,7 +3069,7 @@ function enterCar(c) {
     const m = spawnMob('ped', c.x + Math.cos(c.head) * 1.8, c.y, c.z - Math.sin(c.head) * 1.8); if (m) { m.panic = 6; m.home = new THREE.Vector2(c.x, c.z); }
     if (c.kind === 'police' || Math.random() < 0.6) setWanted();
   }
-  c.ai = false; player.car = c; player.yaw = c.head + Math.PI; player.pitch = -0.08; c.lastHead = c.head;
+  c.npcCtl = false; player.car = c; player.yaw = c.head + Math.PI; player.pitch = -0.08; c.lastHead = c.head;
   if (c.spot) { spawnedSpots.delete(c.spot); c.spot = null; }
   toast(c.seats[1] ? '🚗 Driving, with a passenger! Jump to get out' : '🚗 Driving! Jump to get out'); beep(120, 0.3, 'sawtooth', 0.05);
 }
@@ -3173,7 +3173,7 @@ function updateTowns(dt) {
     if (folk.filter(m => m.type === 'ped').length < pedTarget(t)) { const c = randomTownCell(t, city ? 'walk' : null); if (c) { const m = spawnMob('ped', c[0] + 0.5, t.base + 1, c[1] + 0.5); if (m) { m.townId = t.id; m.home = new THREE.Vector2(c[0], c[1]); maybeLeash(m); } } }
     townAnimals(t, folk, city);
     if (folk.filter(m => m.type === 'cop').length < (city ? 2 : 1)) { const c = randomTownCell(t, 'walk'); if (c) { const m = spawnMob('cop', c[0] + 0.5, t.base + 1, c[1] + 0.5); if (m) { m.townId = t.id; m.home = new THREE.Vector2(c[0], c[1]); } } }
-    const traffic = cars.filter(c => c.t === t && c.ai);
+    const traffic = cars.filter(c => c.t === t && c.npcCtl);
     const wantCars = t.metro ? 9 : city ? 6 : 3, wantPolice = city ? 2 : 1;
     const nPol = traffic.filter(c => c.kind === 'police').length;
     if (traffic.length < wantCars + wantPolice) {
@@ -3181,7 +3181,7 @@ function updateTowns(dt) {
       const along = (dir % 2 === 0 ? t.x0 : t.z0) + 8 + Math.floor(Math.random() * (t.nb || 3)) * 16, lc = laneCoord(t, dir, strip);
       const x = dir % 2 === 1 ? lc : along, z = dir % 2 === 1 ? along : lc, d = Math.hypot(x - pp.x, z - pp.z);
       if (d > 22 && d < 70 && data.has(ckey(fdiv(x, CH), fdiv(z, CH))) && !cars.some(o => Math.hypot(o.x - x, o.z - z) < 7))
-        spawnCar(t, { kind: police ? 'police' : 'car', people: police ? 1 + (Math.random() < 0.6 ? 1 : 0) : 1 + (Math.random() < 0.45 ? 1 : 0), dir, strip, x, z, ai: true });
+        spawnCar(t, { kind: police ? 'police' : 'car', people: police ? 1 + (Math.random() < 0.6 ? 1 : 0) : 1 + (Math.random() < 0.45 ? 1 : 0), dir, strip, x, z, npcCtl: true });
     }
     // parked cars and traders from the town plan
     for (let cx = t.rx * TREG + 1; cx <= t.rx * TREG + (t.nb || 3); cx++) for (let cz = t.rz * TREG + 1; cz <= t.rz * TREG + (t.nb || 3); cz++) {
@@ -4273,18 +4273,18 @@ function updateRadio(dt) {
 // ================== v1.09: WILD ANIMALS, PETS, HORSES ==================
 // passive herds, predators that hunt, tameable wolves/dogs/cats, rideable horses, flying bird flocks, leashed town pets
 Object.assign(MOBDEF, {
-  horse:   { hp: 22, w: 0.45, h: 1.7, speed: 1.4, animal: true, quad: true, ai: true, wild: true, hitX: 0.45, drops: () => [['leather', rint(0, 2)]] },
-  zebra:   { hp: 18, w: 0.45, h: 1.6, speed: 1.5, animal: true, quad: true, ai: true, wild: true, hitX: 0.45, drops: () => [['leather', rint(0, 2)]] },
-  giraffe: { hp: 26, w: 0.5, h: 2.2, speed: 1.2, animal: true, quad: true, ai: true, wild: true, hitX: 0.45, hitH: 4.3, drops: () => [['leather', rint(1, 2)]] },
-  goat:    { hp: 10, w: 0.3, h: 1.1, speed: 1.2, animal: true, quad: true, ai: true, wild: true, hitX: 0.25, drops: () => [['raw_goat', rint(1, 2)], ['leather', rint(0, 1)]] },
-  bear:    { hp: 30, w: 0.5, h: 1.4, speed: 1.2, run: 4.6, dmg: 5, animal: true, quad: true, ai: true, wild: true, predator: true, hitX: 0.5, drops: () => [['raw_bear', rint(1, 3)], ['leather', rint(0, 2)]] },
-  wolf:    { hp: 10, w: 0.3, h: 0.9, speed: 1.6, run: 5.2, dmg: 3, bite: 4, animal: true, quad: true, ai: true, wild: true, predator: true, pack: true, prey: ['sheep'], tameWith: 'bone', hitX: 0.25, drops: () => [['bone', rint(0, 1)]] },
-  tiger:   { hp: 26, w: 0.4, h: 1.2, speed: 1.3, run: 5.4, dmg: 6, bite: 6, animal: true, quad: true, ai: true, wild: true, predator: true, prey: ['goat', 'zebra'], hitX: 0.5, drops: () => [['leather', rint(0, 2)]] },
-  cheetah: { hp: 14, w: 0.3, h: 1.1, speed: 2.0, run: 9, dmg: 3, bite: 4, animal: true, quad: true, ai: true, wild: true, predator: true, prey: ['zebra'], hitX: 0.4, drops: () => [['leather', rint(0, 1)]] },
-  cat:     { hp: 6, w: 0.2, h: 0.6, speed: 1.3, animal: true, quad: true, ai: true, tameWith: 'raw_chicken', hitX: 0.12, drops: () => [] },
-  dog:     { hp: 10, w: 0.25, h: 0.8, speed: 1.5, bite: 3, animal: true, quad: true, ai: true, tameWith: 'bone', hitX: 0.2, drops: () => [] },
-  lizard:  { hp: 3, w: 0.15, h: 0.25, speed: 2.6, animal: true, quad: true, ai: true, wild: true, hitX: 0.15, drops: () => [] },
-  bird:    { hp: 3, w: 0.15, h: 0.3, speed: 4, animal: true, ai: true, wild: true, fly: true, hitX: 0.2, drops: () => [['feather', rint(1, 2)]] },
+  horse:   { hp: 22, w: 0.45, h: 1.7, speed: 1.4, animal: true, quad: true, npcCtl: true, wild: true, hitX: 0.45, drops: () => [['leather', rint(0, 2)]] },
+  zebra:   { hp: 18, w: 0.45, h: 1.6, speed: 1.5, animal: true, quad: true, npcCtl: true, wild: true, hitX: 0.45, drops: () => [['leather', rint(0, 2)]] },
+  giraffe: { hp: 26, w: 0.5, h: 2.2, speed: 1.2, animal: true, quad: true, npcCtl: true, wild: true, hitX: 0.45, hitH: 4.3, drops: () => [['leather', rint(1, 2)]] },
+  goat:    { hp: 10, w: 0.3, h: 1.1, speed: 1.2, animal: true, quad: true, npcCtl: true, wild: true, hitX: 0.25, drops: () => [['raw_goat', rint(1, 2)], ['leather', rint(0, 1)]] },
+  bear:    { hp: 30, w: 0.5, h: 1.4, speed: 1.2, run: 4.6, dmg: 5, animal: true, quad: true, npcCtl: true, wild: true, predator: true, hitX: 0.5, drops: () => [['raw_bear', rint(1, 3)], ['leather', rint(0, 2)]] },
+  wolf:    { hp: 10, w: 0.3, h: 0.9, speed: 1.6, run: 5.2, dmg: 3, bite: 4, animal: true, quad: true, npcCtl: true, wild: true, predator: true, pack: true, prey: ['sheep'], tameWith: 'bone', hitX: 0.25, drops: () => [['bone', rint(0, 1)]] },
+  tiger:   { hp: 26, w: 0.4, h: 1.2, speed: 1.3, run: 5.4, dmg: 6, bite: 6, animal: true, quad: true, npcCtl: true, wild: true, predator: true, prey: ['goat', 'zebra'], hitX: 0.5, drops: () => [['leather', rint(0, 2)]] },
+  cheetah: { hp: 14, w: 0.3, h: 1.1, speed: 2.0, run: 9, dmg: 3, bite: 4, animal: true, quad: true, npcCtl: true, wild: true, predator: true, prey: ['zebra'], hitX: 0.4, drops: () => [['leather', rint(0, 1)]] },
+  cat:     { hp: 6, w: 0.2, h: 0.6, speed: 1.3, animal: true, quad: true, npcCtl: true, tameWith: 'raw_chicken', hitX: 0.12, drops: () => [] },
+  dog:     { hp: 10, w: 0.25, h: 0.8, speed: 1.5, bite: 3, animal: true, quad: true, npcCtl: true, tameWith: 'bone', hitX: 0.2, drops: () => [] },
+  lizard:  { hp: 3, w: 0.15, h: 0.25, speed: 2.6, animal: true, quad: true, npcCtl: true, wild: true, hitX: 0.15, drops: () => [] },
+  bird:    { hp: 3, w: 0.15, h: 0.3, speed: 4, animal: true, npcCtl: true, wild: true, fly: true, hitX: 0.2, drops: () => [['feather', rint(1, 2)]] },
 });
 const MOB_NAMES = { cow: '🐄 Cow', pig: '🐖 Pig', sheep: '🐑 Sheep', chicken: '🐔 Chicken', horse: '🐴 Horse', zebra: '🦓 Zebra', giraffe: '🦒 Giraffe', goat: '🐐 Goat', bear: '🐻 Bear', wolf: '🐺 Wolf',
   tiger: '🐅 Tiger', cheetah: '🐆 Cheetah', cat: '🐈 Cat', dog: '🐕 Dog', lizard: '🦎 Lizard', bird: '🐦 Bird', ped: '🧍 Townsperson', cop: '👮 Cop' };
@@ -4480,7 +4480,7 @@ function updateRider() {
 // ---- brains for the new animals; returns [mx, mz, speed] or null to just wander
 const seek = (m, tx, tz, sp) => { const p = m.g.position, dx = tx - p.x, dz = tz - p.z, dd = Math.hypot(dx, dz) || 1; m.g.rotation.y = Math.atan2(dx, dz); return [dx / dd, dz / dd, sp]; };
 const alive = m => m && mobs.includes(m);
-function wildAI(m, d, dt, dist, t) {
+function wildBrain(m, d, dt, dist, t) {
   const p = m.g.position, pp = player.pos;
   if (m === player.horse) return rideInput(m, d, dt);
   if (m.owner) {   // a townsperson's leashed pet trots along behind them
@@ -5624,7 +5624,7 @@ function hullPts(kind, x, z, head, ahead = 0) {
 const hullFloats = (v, x, z, head, ahead) => hullPts(v.kind, x, z, head, ahead).every(([px, pz]) => floatsAt(px, pz, v.wl, VDEF[v.kind].depth));
 let vesselId = 1;
 function spawnVessel(kind, x, z, wl, opts = {}) {
-  const parts = buildVessel(kind), v = { ...parts, kind, x, z, wl, y: wl + 1 - VDEF[kind].sink, head: opts.head ?? Math.random() * 6.28, speed: 0, ai: kind !== 'boat', vessel: true, id: vesselId++, phase: Math.random() * 6, turnT: 0, fish: kind === 'npcboat' && Math.random() < 0.4, ...opts };
+  const parts = buildVessel(kind), v = { ...parts, kind, x, z, wl, y: wl + 1 - VDEF[kind].sink, head: opts.head ?? Math.random() * 6.28, speed: 0, npcCtl: kind !== 'boat', vessel: true, id: vesselId++, phase: Math.random() * 6, turnT: 0, fish: kind === 'npcboat' && Math.random() < 0.4, ...opts };
   v.want = v.head; v.g.position.set(v.x, v.y, v.z); v.g.rotation.y = v.head; scene.add(v.g); vessels.push(v); return v;
 }
 function removeVessel(v) { scene.remove(v.g); vessels.splice(vessels.indexOf(v), 1); }
@@ -5639,7 +5639,7 @@ function placeBoat() {
 function boardVessel(v) {
   if (v.kind === 'cargo') { toast('🚢 Cargo ships don\'t take passengers'); return; }
   if (v.kind === 'npcboat') { toast('🎣 Someone\'s already rowing that one'); return; }
-  player.car = v; v.ai = false; v.speed = 0; v.lastHead = v.head; player.yaw = v.head + Math.PI; player.pitch = -0.15;
+  player.car = v; v.npcCtl = false; v.speed = 0; v.lastHead = v.head; player.yaw = v.head + Math.PI; player.pitch = -0.15;
   if (v.kind === 'boat' && !v.rower) { const r = rowerMesh(mySkinShirt()); r.g.position.set(0, 0.42, -0.15); v.g.add(r.g); v.rower = r; }
   if (v.kind === 'boat') v.rower.g.visible = true;
   toast(v.kind === 'yacht' ? '🛥️ You\'re the captain! Jump to get off' : count('paddle') ? '🛶 Rowing! Jump to get out' : '🛶 No paddle: you can only drift slowly. Jump to get out');
@@ -5715,8 +5715,8 @@ function rowAnim(v, dt, effort) {
   v.oars.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.set(effort > 0.05 ? 0.25 + Math.cos(v.row) * 0.25 : 0.45, s * (1.3 + a * 0.45), s * -0.25); });
   if (v.rower) { v.rower.arms.rotation.x = -0.2 + a * 0.35; v.rower.g.rotation.x = a * 0.08; }
 }
-// ---- AI sailing: keep to open water, turn away from coasts, wander slowly
-function sailAI(v, dt) {
+// ---- NPC sailing: keep to open water, turn away from coasts, wander slowly
+function sailBrain(v, dt) {
   const d = VDEF[v.kind];
   if (v.fish) { v.speed *= 0.97; rowAnim(v, dt, 0); if (v.rower) v.rower.arms.rotation.x = -0.6; v.phase += 0; }
   else {
@@ -5750,12 +5750,12 @@ function updateSea(dt) {
   const pp = player.pos;
   for (const v of [...vessels]) {
     const dd = Math.hypot(v.x - pp.x, v.z - pp.z);
-    if (v.ai && dd > 170) { removeVessel(v); continue; }
+    if (v.npcCtl && dd > 170) { removeVessel(v); continue; }
     if (v === player.car) { driveVessel(v, dt); continue; }
-    if (v.ai) sailAI(v, dt); else { v.speed *= Math.pow(0.4, dt); moveVessel(v, dt); }
+    if (v.npcCtl) sailBrain(v, dt); else { v.speed *= Math.pow(0.4, dt); moveVessel(v, dt); }
   }
   seaT -= dt; if (seaT > 0 || !playing) return; seaT = 2;
-  const near = vessels.filter(v => v.ai), n = k => near.filter(v => v.kind === k).length;
+  const near = vessels.filter(v => v.npcCtl), n = k => near.filter(v => v.kind === k).length;
   for (let tries = 0; tries < 6; tries++) {
     const a = Math.random() * 6.283, r = 55 + Math.random() * 60, x = pp.x + Math.cos(a) * r, z = pp.z + Math.sin(a) * r;
     if (!data.has(ckey(fdiv(Math.floor(x), CH), fdiv(Math.floor(z), CH)))) continue;
@@ -5770,7 +5770,7 @@ function updateSea(dt) {
 }
 // your own boats are saved with the world (yachts and ships are not)
 function syncBoats() { state.boats = vessels.filter(v => v.kind === 'boat').map(v => ({ x: +v.x.toFixed(2), z: +v.z.toFixed(2), wl: v.wl, head: +v.head.toFixed(3) })); }
-for (const b of state.boats || []) spawnVessel('boat', b.x, b.z, b.wl, { head: b.head, ai: false });
+for (const b of state.boats || []) spawnVessel('boat', b.x, b.z, b.wl, { head: b.head, npcCtl: false });
 // hold to break your own boat: you get it back
 let vBreak = { v: null, t: 0 };
 function vesselBreak(h, dt) {
@@ -6412,11 +6412,11 @@ function buildNpc(type, v) {
 }
 { const bm0 = buildMob; buildMob = function (type, v = 0) { const n = buildNpc(type, v); if (n) return n; const p = bm0(type, v); if (type === 'cop' && p.arms[1]) p.gun = gunMesh(p.arms[1], false); return p; }; }
 Object.assign(MOBDEF, {
-  gangster: { hp: 16, w: 0.3, h: 1.9, speed: 1.3, hostile: false, human: true, ai: true, npc: true, drops: () => [['pistol_ammo', rint(0, 6)], ['weed', Math.random() < 0.3 ? 1 : 0], ['pistol', Math.random() < 0.06 ? 1 : 0]] },
-  soldier: { hp: 30, w: 0.3, h: 1.9, speed: 1.3, hostile: false, human: true, ai: true, npc: true, drops: () => [['rifle_ammo', rint(2, 8)], ['rifle', Math.random() < 0.05 ? 1 : 0]] },
-  alien: { hp: 14, w: 0.28, h: 1.6, speed: 1.4, hostile: false, ai: true, npc: true, drops: () => [['alien_tech', Math.random() < 0.5 ? 1 : 0]] },
+  gangster: { hp: 16, w: 0.3, h: 1.9, speed: 1.3, hostile: false, human: true, npcCtl: true, npc: true, drops: () => [['pistol_ammo', rint(0, 6)], ['weed', Math.random() < 0.3 ? 1 : 0], ['pistol', Math.random() < 0.06 ? 1 : 0]] },
+  soldier: { hp: 30, w: 0.3, h: 1.9, speed: 1.3, hostile: false, human: true, npcCtl: true, npc: true, drops: () => [['rifle_ammo', rint(2, 8)], ['rifle', Math.random() < 0.05 ? 1 : 0]] },
+  alien: { hp: 14, w: 0.28, h: 1.6, speed: 1.4, hostile: false, npcCtl: true, npc: true, drops: () => [['alien_tech', Math.random() < 0.5 ? 1 : 0]] },
 });
-MOBDEF.cop.ai = true; MOBDEF.cop.npc = true;
+MOBDEF.cop.npcCtl = true; MOBDEF.cop.npc = true;
 Object.assign(MOB_NAMES, { gangster: '🧢 Gang member', soldier: '🪖 Soldier', alien: '👽 Alien' });
 { const ml0 = mobLabel; mobLabel = function (m) {
   if (m.type === 'gangster') { const g = GANGS[m.v % GANGS.length]; return `${g.e} ${g.n} gang member${gangHostile(m) ? ' · 😡 after you' : ''}`; }
@@ -6472,7 +6472,7 @@ function updateGangs(dt) {
   }
 }
 
-// ---- shared NPC combat AI (called from updateMobs through wildAI for every mob type with d.npc)
+// ---- shared NPC combat logic (called from updateMobs through wildBrain for every mob type with d.npc)
 let soldierAlert = 0, trespassT = 0;
 function npcShoot(m, tp, tmob, kind) {
   const o = m.g.position.clone(); o.y += kind === 'alien' ? 1.25 : 1.45; const to = tp.clone(), d = o.distanceTo(to);
@@ -6527,7 +6527,7 @@ function npcAI(m, d, dt, dist, t) {
   const strafe = Math.sin(t * 1.3 + m.v) * 0.5, go = dd > want + 1 ? 1 : dd < want - 2 ? -0.6 : 0;
   return [(dx / dd) * go - (dz / dd) * strafe * (go ? 0.3 : 1), (dz / dd) * go + (dx / dd) * strafe * (go ? 0.3 : 1), m.type === 'cop' ? 3.4 : d.speed * 2.2];
 }
-{ const w0 = wildAI; wildAI = function (m, d, dt, dist, t) { return d.npc ? npcAI(m, d, dt, dist, t) : w0(m, d, dt, dist, t); }; }
+{ const w0 = wildBrain; wildBrain = function (m, d, dt, dist, t) { return d.npc ? npcAI(m, d, dt, dist, t) : w0(m, d, dt, dist, t); }; }
 // arms up while aiming (runs after updateMobs each frame)
 function poseNpcs(dt) { for (const m of mobs) { if (!m.aim) continue; m.aim = Math.max(0, m.aim - dt); if (m.arms && m.arms[1]) { m.arms[1].rotation.x = -1.5; if (m.type === 'soldier' && m.arms[0]) m.arms[0].rotation.x = -1.3; } } }
 
@@ -7979,7 +7979,7 @@ function heistAlarm() {
     const m = spawnMob('cop', x + 0.5, y, z + 0.5); if (m) { m.townId = vn.t.id; m.home = new THREE.Vector2(vn.x, vn.z); n++; }
   }
   const t = vn.t, lx = vn.x + 16, lz = laneCoord(t, 2, vn.j);
-  if (data.has(ckey(fdiv(lx, CH), fdiv(lz, CH))) && !cars.some(o => Math.hypot(o.x - lx, o.z - lz) < 5)) spawnCar(t, { kind: 'police', people: 2, dir: 2, strip: vn.j, x: lx, z: lz, ai: true });
+  if (data.has(ckey(fdiv(lx, CH), fdiv(lz, CH))) && !cars.some(o => Math.hypot(o.x - lx, o.z - lz) < 5)) spawnCar(t, { kind: 'police', people: 2, dir: 2, strip: vn.j, x: lx, z: lz, npcCtl: true });
 }
 function heistLoot() {
   const vn = heist.vn, hd = VENUE[vn.kind].heist, v = V13(); heist = null;
@@ -8028,7 +8028,7 @@ let kpLastCar = null, nitroT = 0, nitroCharge = 1, rideCd = 0;
 }; }
 function garageCar() {
   const c = player.car; if (c && !c.vessel && !c.air && cars.includes(c)) return c;
-  const l = kpLastCar; if (l && cars.includes(l) && !l.ai && Math.hypot(l.x - player.pos.x, l.z - player.pos.z) < 12) return l;
+  const l = kpLastCar; if (l && cars.includes(l) && !l.npcCtl && Math.hypot(l.x - player.pos.x, l.z - player.pos.z) < 12) return l;
   return null;
 }
 function paintCar(c, col) {
@@ -8190,7 +8190,7 @@ const CREW_NAMES = ['Lil Tay', 'Smokey', 'Dice', 'Junior', 'Ace', 'Pookie', 'Bon
 const PAYDAY = 3;   // wages every 3 in-game days
 Object.assign(MOBDEF, {
   runner: { hp: 14, w: 0.3, h: 1.9, speed: 1.2, hostile: false, drops: () => [] },
-  guard: { hp: 30, w: 0.3, h: 1.9, speed: 1.4, hostile: false, ai: true, npc: true, drops: () => [] },
+  guard: { hp: 30, w: 0.3, h: 1.9, speed: 1.4, hostile: false, npcCtl: true, npc: true, drops: () => [] },
 });
 Object.assign(MOB_NAMES, { runner: '🧍 Your runner', guard: '💪 Your bodyguard' });
 { const bm1 = buildMob; buildMob = function (type, v = 0) {
@@ -8279,7 +8279,7 @@ function guardAI(m, d, dt, dist) {
   if (dd > 3.5) { m.g.rotation.y = Math.atan2(dx, dz); return [dx / dd, dz / dd, dd > 8 ? 5.5 : 3.4]; }
   return [0, 0, 0];
 }
-{ const w1 = wildAI; wildAI = function (m, d, dt, dist, t) { if (m.type === 'guard') return guardAI(m, d, dt, dist); return w1(m, d, dt, dist, t); }; }
+{ const w1 = wildBrain; wildBrain = function (m, d, dt, dist, t) { if (m.type === 'guard') return guardAI(m, d, dt, dist); return w1(m, d, dt, dist, t); }; }
 let crewT = 0;
 function updateCrew(dt) {
   const v = V13(), pp = player.pos;
@@ -8879,8 +8879,8 @@ function jobsHTML(board) {
 // ======================= 2. BOSS FIGHTS =======================
 let cartelAlert = 0;
 Object.assign(MOBDEF, {
-  cartel: { hp: 22, w: 0.3, h: 1.9, speed: 1.3, hostile: false, ai: true, npc: true, drops: () => [['rifle_ammo', rint(2, 8)], ['pistol_ammo', rint(0, 6)], ['cocaine', Math.random() < 0.25 ? 1 : 0]] },
-  jefe: { hp: 260, w: 0.4, h: 2.2, speed: 1.2, hostile: false, ai: true, npc: true, drops: () => [] },
+  cartel: { hp: 22, w: 0.3, h: 1.9, speed: 1.3, hostile: false, npcCtl: true, npc: true, drops: () => [['rifle_ammo', rint(2, 8)], ['pistol_ammo', rint(0, 6)], ['cocaine', Math.random() < 0.25 ? 1 : 0]] },
+  jefe: { hp: 260, w: 0.4, h: 2.2, speed: 1.2, hostile: false, npcCtl: true, npc: true, drops: () => [] },
 });
 Object.assign(MOB_NAMES, { cartel: '🕶️ Cartel guard', jefe: '💀 Don Calavera' });
 { const bm2 = buildMob; buildMob = function (type, v = 0) {
@@ -8942,7 +8942,7 @@ function cartelAI(m, d, dt, dist) {
   if (dist < 9) m.g.rotation.y = Math.atan2(pp.x - p.x, pp.z - p.z);
   return [0, 0, 0];
 }
-{ const w2 = wildAI; wildAI = function (m, d, dt, dist, t) { if (m.type === 'cartel' || m.type === 'jefe') return cartelAI(m, d, dt, dist); return w2(m, d, dt, dist, t); }; }
+{ const w2 = wildBrain; wildBrain = function (m, d, dt, dist, t) { if (m.type === 'cartel' || m.type === 'jefe') return cartelAI(m, d, dt, dist); return w2(m, d, dt, dist, t); }; }
 
 // ---- cartel compound: chosen far from your builds, outside towns and sites, then built once out of blocks when you get close
 let cmpEditCh = null, cmpLive = null;   // cmpLive = { guards: [], jefe, waves } while the fight is loaded
@@ -10681,7 +10681,7 @@ function updateRoads(dt) {
     const x = L.ax === 'x' ? s + 0.5 : lane, z = L.ax === 'x' ? lane : s + 0.5, Y = hwY(L.ax, L.c, s), d = Math.hypot(x - pp.x, z - pp.z);
     if (d > 22 && d < 75 && loaded(x, z) && hwRoadOK(x, Y, z) && !cars.some(o => Math.hypot(o.x - x, o.z - z) < 9)) {
       const kind = Math.random() < 0.12 ? 'truck' : Math.random() < 0.06 ? 'police' : 'car';
-      const car = spawnCar({ base: Y, id: 'hwy' }, { kind, people: 1, dir, x, z, ai: true });
+      const car = spawnCar({ base: Y, id: 'hwy' }, { kind, people: 1, dir, x, z, npcCtl: true });
       car.hwy = { ax: L.ax, c: L.c, lane, outer, sp: kind === 'truck' ? 7.5 : 9 + Math.random() * 4 }; car.y = Y + 1; car.g.position.y = car.y;
     }
   }
@@ -11976,7 +11976,7 @@ window.__dcZ = { Z, ZN, ZWIN, ZWALLGUNS, ZBOXSPOTS, ZDOOR, ZBOX_POOL, zBlock, zS
   get on() { return ZM_ON; }, tick(dt, n = 1) { for (let i = 0; i < n; i++) { if (Z.role !== 'guest') zSim(dt, performance.now() / 1000); else zProxies(dt, performance.now() / 1000); zUpdateBombs(dt); zUpdateBox(dt); zAttacks(dt); zUpdateDown(dt); zHoldTick(dt); } } };
 
 // ================== v1.16: THANKSGIVING (turkeys, patch notes, version) ==================
-Object.assign(MOBDEF, { turkey: { hp: 8, w: 0.3, h: 1.0, speed: 1.2, animal: true, ai: true, wild: true, hitX: 0.2, drops: () => [['raw_turkey', rint(1, 2)], ['feather', rint(1, 3)]] } });
+Object.assign(MOBDEF, { turkey: { hp: 8, w: 0.3, h: 1.0, speed: 1.2, animal: true, npcCtl: true, wild: true, hitX: 0.2, drops: () => [['raw_turkey', rint(1, 2)], ['feather', rint(1, 3)]] } });
 MOB_NAMES.turkey = '🦃 Turkey';
 SPAWN_TABLE.plains.push(['turkey', 2.5, 2, 4]); SPAWN_TABLE.forest.push(['turkey', 2, 2, 3]);
 { const bmT = buildMob; buildMob = function (type, v = 0) {
@@ -12475,4 +12475,4 @@ window.__dc3 = { vessels, spawnVessel, boardVessel, exitVessel, placeBoat, water
 let simT = 0;
 window.__dc4 = { GUNS, tryFire, throwGrenade, grenades, nukes, armNuke, blast, fxs, shotRay, gangZones, gangZone, startGangWar, updateGangs, GANGS, npcAI, arrest, get jail() { return jail; }, prisonCells, findSite, siteOf, siteAt, sitesNear, inSite, crashSites, radiationAt, get radNow() { return radNow; }, setWantedLvl(n) { wantedLvl = n; }, get wantedLvl() { return wantedLvl; },
   aircraft, spawnAircraft, boardAircraft, exitAircraft, aimAircraft, ufos, spawnUfo, buildUfo, capUfos, airKeys, btnAir, parkAircraft, updateSites, tase, prisonExit, prisonChest, a51Chest, keepOldSites, siteSpawned, get soldierAlert() { return soldierAlert; }, renderHud4, ghettoZones, PARKED, setHold(v) { holdBreak = v; }, aimTest() { const eye = new THREE.Vector3(player.pos.x, player.pos.y + EYE, player.pos.z), h = shotRay(eye, getDir(), 60); return JSON.stringify({ t: h.t, mob: h.mob && h.mob.type, mobY: h.mob && h.mob.g.position.y, block: h.block, eye: eye.y }); }, get spinT() { return spinT; } };
-window.__dc = { canHurtPlayer, setWanted, snapCarGround, spawnCar, buildMob, unstickMob, mobCollides, placePhoneBtn, groundAt, get phoneApp() { return phoneApp; }, maybeLeash, townAnimals, damage, respawn, hash2, heightAt, townAt, inTown, get phoneSt() { return phoneSt; }, openPhone, mapMem, mapRegions, get mapBounds() { return mapBounds; }, drawHeldMap, mountHorse, dismountHorse, interactMob, tameAnimal, hurtMob, MOBDEF, ITEMS, RECIPES, SMELT, TIERS, gps, saveExplored, wildAI, updateWildlife, spawnGroup, biomeAt, stampGraveyard, genChunk, finishBreak, breakInfo, landTop, solidBoxes, isStair, count, take, craftResult: () => craftResult(), gridMatch, save, get uiOpen() { return uiOpen; }, set uiOpen(v) { uiOpen = v; }, get playing() { return playing; }, applyTexturePack, state, player, villagers, raycast, data, chunks, ghosts, mobs, spawnMob, give, settings, jumpscare, get, setBlock, collides, VX, VZ, useAction, openChest, openSettings, diff, townOf, cars, enterCar, exitCar, swapOffhand, TREG, CH, get weedMesh() { return weedMesh; }, buildCrops, keys, get wanted() { return wanted; }, net, get auth() { return auth; }, hostOnline, joinOnline, leaveOnline, cloudUpload, openWeb, openChar, openAccount, useFurn, skipToMorning, updateTVs, updateRadio, STATIONS, get radioNear() { return radioNear; }, tvScreens, itemValue, webBuy, webSell, mySkin, get VIEW() { return VIEW; } };
+window.__dc = { canHurtPlayer, setWanted, snapCarGround, spawnCar, buildMob, unstickMob, mobCollides, placePhoneBtn, groundAt, get phoneApp() { return phoneApp; }, maybeLeash, townAnimals, damage, respawn, hash2, heightAt, townAt, inTown, get phoneSt() { return phoneSt; }, openPhone, mapMem, mapRegions, get mapBounds() { return mapBounds; }, drawHeldMap, mountHorse, dismountHorse, interactMob, tameAnimal, hurtMob, MOBDEF, ITEMS, RECIPES, SMELT, TIERS, gps, saveExplored, wildBrain, updateWildlife, spawnGroup, biomeAt, stampGraveyard, genChunk, finishBreak, breakInfo, landTop, solidBoxes, isStair, count, take, craftResult: () => craftResult(), gridMatch, save, get uiOpen() { return uiOpen; }, set uiOpen(v) { uiOpen = v; }, get playing() { return playing; }, applyTexturePack, state, player, villagers, raycast, data, chunks, ghosts, mobs, spawnMob, give, settings, jumpscare, get, setBlock, collides, VX, VZ, useAction, openChest, openSettings, diff, townOf, cars, enterCar, exitCar, swapOffhand, TREG, CH, get weedMesh() { return weedMesh; }, buildCrops, keys, get wanted() { return wanted; }, net, get auth() { return auth; }, hostOnline, joinOnline, leaveOnline, cloudUpload, openWeb, openChar, openAccount, useFurn, skipToMorning, updateTVs, updateRadio, STATIONS, get radioNear() { return radioNear; }, tvScreens, itemValue, webBuy, webSell, mySkin, get VIEW() { return VIEW; } };

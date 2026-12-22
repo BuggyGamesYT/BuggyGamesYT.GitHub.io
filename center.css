@@ -1,5 +1,5 @@
 /* Site-wide centering (Buggy, 2026-12-21): every line of text and every button centered.
-   Loaded last on the site pages so it wins over hark.css and page styles. Text fields stay left so typing reads normally. */
+   Loaded last on the site pages so it wins over site.css and page styles. Text fields stay left so typing reads normally. */
 body, .main, .page, .section, .hero, .hero__copy, .head, .head > *, .prose, .callout, .callout__lead, .band, .aside,
 .cards, .cards > *, .links, .stats, .stat, .pair, .pair > *, .foot, .card, .xb, .xb *, .rv-list, .rv-list *, .steps,
 h1, h2, h3, h4, h5, h6, p, li, dt, dd, td, th, caption, figcaption, label, legend, small, blockquote, .muted, .fineprint,

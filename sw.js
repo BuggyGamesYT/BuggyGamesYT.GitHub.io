@@ -1,7 +1,7 @@
 // Network-first so the stats the GitHub Action updates always show fresh; cache is the offline fallback.
-const CACHE = 'buggy-v9';
+const CACHE = 'buggy-v10';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/index.html', '/hark.css', '/hark.js', '/avatar.jpg', '/icon-192.png'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/index.html', '/site.css', '/site.js', '/avatar.jpg', '/icon-192.png'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

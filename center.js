@@ -8,7 +8,7 @@
 })();
 
 /* Line the phone Menu diamonds up under the centers of the Menu and Theme buttons.
-   Runs after load: hark.js builds the top bar on DOMContentLoaded. */
+   Runs after load: site.js builds the top bar on DOMContentLoaded. */
 window.addEventListener("load", function () {
   var seg = document.querySelector(".nav .seg"), m = document.querySelector(".menu-btn"), t = document.querySelector(".theme-btn");
   if (!seg || !m || !t) return;
