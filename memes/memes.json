@@ -1,5 +1,10 @@
 {
-  "sections": [],
+  "sections": [
+    {
+      "id": "holiday",
+      "name": "Holiday"
+    }
+  ],
   "items": [
     {
       "id": "crimmas-spurrit-cat",
