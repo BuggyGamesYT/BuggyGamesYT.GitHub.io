@@ -5,19 +5,5 @@
       "name": "ZZ Test"
     }
   ],
-  "items": [
-    {
-      "id": "zz-test",
-      "type": "image",
-      "src": "media/zz-test-my1yebp93u7.jpg",
-      "srcSha": "da98bcf338c121a5a59cde151de586d250927d49",
-      "created": "2026-12-24T19:27:33.756Z",
-      "w": 600,
-      "h": 900,
-      "title": "zz test",
-      "caption": "",
-      "updated": "2026-12-24T19:27:33.756Z",
-      "section": "zz-test"
-    }
-  ]
+  "items": []
 }
