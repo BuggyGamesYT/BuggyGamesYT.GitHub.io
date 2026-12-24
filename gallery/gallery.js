@@ -68,7 +68,10 @@
       if (m.poster) node.poster = m.poster; node.src = m.src;
     } else { node = el("img"); node.src = m.src; node.alt = m.title; }
     stage.insertBefore(node, stage.firstChild);
-    $("glLbTitle").textContent = m.title; $("glLbCap").textContent = m.caption || ""; $("glLbCap").hidden = !m.caption;
+    $("glLbTitle").textContent = m.title;
+    var when = "";
+    try { if (m.created) when = "Added " + new Date(m.created).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) {}
+    $("glLbDate").textContent = when; $("glLbDate").hidden = !when; $("glLbCap").textContent = m.caption || ""; $("glLbCap").hidden = !m.caption;
     $("glLbPos").textContent = (cur + 1) + " / " + visible.length;
     if (location.hash !== "#" + m.id) history.replaceState(null, "", "#" + m.id);
   }

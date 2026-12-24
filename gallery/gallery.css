@@ -40,3 +40,4 @@
 .gl-lb__info h2 { margin: 0; font-size: 17px; }
 .gl-lb__info p { margin: 4px 0 0; color: #ccc; font-size: 14px; white-space: pre-wrap; }
 @media (max-width: 600px) { .gl-lb__nav { display: none; } }
+.gl-lb__info .gl-lb__date { font: 12px "Geist Mono", monospace; color: #9ad; margin-top: 3px; white-space: normal; }
