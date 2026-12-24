@@ -9,6 +9,19 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); }
+  // Caption text with http(s)/www links turned into real links (built as DOM nodes, never as HTML).
+  function linkify(box, text) {
+    box.textContent = "";
+    var re = /\b(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+)/gi, last = 0, m;
+    while ((m = re.exec(text))) {
+      var url = m[0].replace(/[.,!?;:)\]'"]+$/, "");
+      box.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var a = document.createElement("a"); a.href = /^www\./i.test(url) ? "https://" + url : url; a.textContent = url;
+      a.target = "_blank"; a.rel = "noopener noreferrer ugc"; a.className = "gl-link";
+      box.appendChild(a); last = m.index + url.length; re.lastIndex = last;
+    }
+    box.appendChild(document.createTextNode(text.slice(last)));
+  }
   function dur(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
 
   function tile(m) {
@@ -71,7 +84,7 @@
     $("glLbTitle").textContent = m.title;
     var when = "";
     try { if (m.created) when = "Added " + new Date(m.created).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) {}
-    $("glLbDate").textContent = when; $("glLbDate").hidden = !when; $("glLbCap").textContent = m.caption || ""; $("glLbCap").hidden = !m.caption;
+    $("glLbDate").textContent = when; $("glLbDate").hidden = !when; linkify($("glLbCap"), m.caption || ""); $("glLbCap").hidden = !m.caption;
     $("glLbPos").textContent = (cur + 1) + " / " + visible.length;
     if (location.hash !== "#" + m.id) history.replaceState(null, "", "#" + m.id);
   }
