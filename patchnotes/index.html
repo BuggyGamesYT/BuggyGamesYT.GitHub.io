@@ -250,7 +250,7 @@
       <p class="muted" style="text-align:center">🐞 Hidden bugs found: ${bugCount()} / ${LEVELS.length}</p>
       <div class="row"><button class="btn ghost" id="bMus">${musicLabel()}</button></div>
       ${controlsHelp()}
-      ${IN_APP ? '' : '<div class="row"><a class="btn ghost" href="../games/index.html">← Games &amp; Apps</a></div>'}
+      ${IN_APP ? '' : '<div class="row"><a class="btn ghost" href="../games/index.html"><svg class="bk-ico" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.14em;margin-right:0.4em;flex:none"><path d="M15 5l-7 7 7 7"/></svg>Games &amp; Apps</a></div>'}
       <p class="muted" style="text-align:center;margin-top:12px">A Buggy Games YT game</p>`);
     bind('bCont', () => startLevel(Math.min(save.unlocked, LEVELS.length - 1)));
     bind('bNew', () => startLevel(0));

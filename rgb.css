@@ -1,0 +1,88 @@
+/* Shared RGB ring for .x-rgb cards and buttons (same as the homepage). */
+/* RGB rainbow ring: a spinning conic gradient. Without @property the angle can't
+   interpolate, so the ring simply stays still (0deg and 360deg look the same). */
+@property --x-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes x-rgb-spin {
+  to { --x-angle: 360deg; }
+}
+.x-rgb, .btn.x-rgb {
+  --x-rgb: conic-gradient(from var(--x-angle, 0deg), #ff0040, #ff8a00, #ffe600, #39ff88, #00e5ff, #3d5afe, #b026ff, #ff0040);
+  --x-r: var(--r-m);
+  position: relative;
+  isolation: isolate;
+}
+/* Ring: a pseudo-element masked down to its 2px padding. */
+.x-rgb::before,
+.x-rgb:not(.btn)::after,
+.btn.x-rgb::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--x-rgb);
+  animation: x-rgb-spin 4s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.x-rgb::before {
+  inset: 0;
+  padding: 2px;
+  border-radius: var(--x-r);
+  z-index: 1;
+}
+/* Glow: blurred, then masked so it only shows outside the element. */
+.x-rgb:not(.btn)::after,
+.btn.x-rgb::before {
+  inset: -10px;
+  padding: 10px;
+  border-radius: calc(var(--x-r) + 10px);
+  filter: blur(7px);
+  opacity: 0.35;
+  z-index: -1;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+/* Tighter glows, and room between neighbours so no two rings or glows touch. */
+.x-rgb:not(.btn)::after {
+  inset: -8px;
+  padding: 8px;
+  border-radius: calc(var(--x-r) + 8px);
+  filter: blur(5px);
+}
+.btn.x-rgb::before {
+  inset: -5px;
+  padding: 5px;
+  border-radius: calc(var(--x-r) + 5px);
+  filter: blur(3px);
+}
+.links:has(> .btn.x-rgb) { gap: 18px 20px; }
+.cards:has(> .x-rgb) { gap: 32px; }
+.cards > .x-rgb > .links { margin-top: 20px; }
+@media (max-width: 599px) {
+  .links:has(> .btn.x-rgb) { gap: 18px; }
+  .cards:has(> .x-rgb) { gap: 28px; }
+}
+.x-rgb:not(.btn):hover::after,
+.x-rgb:not(.btn):focus-within::after,
+.btn.x-rgb:hover::before,
+.btn.x-rgb:focus-visible::before { opacity: 0.6; }
+/* Buttons keep ::after for the library's arrow, so their 2px ring is the
+   padding-box/border-box trick; padding shrinks by 1px to keep the size. */
+.btn.x-rgb {
+  --x-r: var(--r-s);
+  border: 2px solid transparent;
+  padding: 4px 11px;
+  background:
+    linear-gradient(var(--fill-primary-on), var(--fill-primary-on)) padding-box,
+    var(--x-rgb) border-box;
+  animation: x-rgb-spin 4s linear infinite;
+}
+@media (pointer: coarse), (max-width: 599px) { .btn.x-rgb { padding-inline: 13px; } }
+.x-avatar-ring.x-rgb { --x-r: var(--r-pill); }
+.x-avatar-ring.x-rgb::before { z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .x-rgb::before, .x-rgb:not(.btn)::after, .btn.x-rgb, .btn.x-rgb::before { animation: none; }
+}
