@@ -1,0 +1,42 @@
+/* Shared gallery (memes + photos): grid, section chips, lightbox. */
+.gl-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: inherit; padding: 12px 16px; margin-top: 20px;
+  border-radius: 999px; border: 1px solid rgba(176,38,255,.45); background: var(--fill-tertiary); outline: none; text-align: left; }
+.gl-search:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
+.gl-search::placeholder { color: var(--text-secondary); }
+.gl-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.gl-chip { font: inherit; font-size: 14px; font-weight: 600; color: inherit; cursor: pointer; padding: 7px 14px; border-radius: 999px;
+  background: #1a1a1e; border: 2px solid rgba(255,255,255,.2); }
+.gl-chip[aria-pressed=true] { border-color: #b026ff; background: #b026ff; color: #fff; box-shadow: 0 0 10px rgba(176,38,255,.45); }
+.gl-count { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--text-secondary); margin: 10px 4px 0; min-height: 1em; }
+.gl-sec { margin-top: 26px; }
+.gl-sec > h2 { font-size: 18px; margin: 0 0 10px; color: #00e5ff; text-transform: uppercase; letter-spacing: .06em; }
+.gl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 16px; }
+.gl-sec .gl-grid { margin-top: 0; }
+@media (min-width: 640px) { .gl-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; } }
+@media (min-width: 960px) { .gl-grid { grid-template-columns: repeat(5, 1fr); } }
+.gl-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: #0b0b0d;
+  border: 1px solid rgba(176,38,255,.25); }
+.gl-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.gl-tile:hover img, .gl-tile:focus-visible img { transform: scale(1.05); }
+.gl-tile:focus-visible { outline: 3px solid #00e5ff; outline-offset: 2px; }
+.gl-badge { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+  border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font: 600 12px/1.4 "Geist Mono", monospace; pointer-events: none; }
+.gl-empty { color: var(--text-secondary); margin-top: 24px; }
+.gl-noscript { margin-top: 16px; }
+/* lightbox */
+.gl-lb { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; flex-direction: column; }
+.gl-lb[hidden] { display: none; }
+.gl-lb__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; }
+.gl-lb__pos { font: 12px "Geist Mono", monospace; color: #bbb; }
+.gl-lb__btns { display: flex; gap: 8px; }
+.gl-lb button { font: inherit; font-weight: 600; color: #fff; cursor: pointer; background: #1a1a1e; border: 2px solid rgba(255,255,255,.25);
+  border-radius: 999px; padding: 7px 14px; }
+.gl-lb__stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; touch-action: pan-y; }
+.gl-lb__stage img, .gl-lb__stage video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.gl-lb__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; padding: 0 !important; font-size: 22px !important;
+  background: rgba(26,26,30,.7) !important; }
+.gl-lb__prev { left: 8px; } .gl-lb__next { right: 8px; }
+.gl-lb__info { padding: 10px 16px 18px; text-align: center; color: #fff; }
+.gl-lb__info h2 { margin: 0; font-size: 17px; }
+.gl-lb__info p { margin: 4px 0 0; color: #ccc; font-size: 14px; white-space: pre-wrap; }
+@media (max-width: 600px) { .gl-lb__nav { display: none; } }

@@ -12,6 +12,18 @@
     <style>
       .ad { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
       .ad h1 { margin: 16px 0 4px; }
+      .ad select { font: inherit; font-size: 16px; color: inherit; width: 100%; padding: 10px 12px; border-radius: var(--r-s);
+        border: 1px solid rgba(255,255,255,.18); background: #1a1a1e; }
+      .gq { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.08); text-align: left; }
+      .gq img, .gq video { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: #000; }
+      .gq .grow { flex: 1; min-width: 0; }
+      .gq input, .gq select { margin-top: 6px; }
+      .gq label { margin: 0; }
+      .secrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+      .secrow input { flex: 1; min-width: 0; }
+      .secrow button { margin: 0; padding: 8px 12px; }
+      .secrow.ed { flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .secrow.ed input { flex: 1 1 100%; }
       .ad .card { background: var(--fill-tertiary); border-radius: var(--r-l); padding: 18px; margin-top: 18px;
         border: 1px solid rgba(176,38,255,.35); box-shadow: 0 0 0 1px rgba(0,229,255,.08); }
       .ad label { display: block; font-size: 13px; color: var(--text-secondary); margin: 12px 0 4px; }
@@ -64,6 +76,8 @@
           <button role="tab" data-tab="reviews" aria-selected="true">Reviews</button>
           <button role="tab" data-tab="blacklist" aria-selected="false">Blacklist</button>
           <button role="tab" data-tab="comments" aria-selected="false">Comments</button>
+          <button role="tab" data-tab="memes" aria-selected="false">Memes</button>
+          <button role="tab" data-tab="photos" aria-selected="false">Photos</button>
         </div>
 
         <section data-panel="reviews">
@@ -101,6 +115,9 @@
             <div class="tags" id="blTags"></div>
           </div>
         </section>
+
+        <section data-panel="memes" data-gallery="memes" hidden></section>
+        <section data-panel="photos" data-gallery="photos" hidden></section>
 
         <section data-panel="comments" hidden>
           <div class="card">
@@ -311,6 +328,169 @@
         say("cmStatus", total ? total + " comments" : "No comments yet.");
       }
       $("cmRefresh").onclick = loadComments;
+
+      // ----- galleries (memes + photos) -----
+      const readB64 = blob => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = () => bad(new Error("Couldn't read the file")); fr.readAsDataURL(blob); });
+      async function upload(coll, blob, ext, name, onProg) {
+        const b64 = await readB64(blob), tok = await auth.currentUser.getIdToken();
+        return new Promise((ok, bad) => {
+          const x = new XMLHttpRequest(); x.open("POST", C.api + "/admin/upload");
+          x.setRequestHeader("authorization", "Bearer " + tok); x.setRequestHeader("content-type", "text/plain");
+          x.setRequestHeader("x-collection", coll); x.setRequestHeader("x-file-ext", ext); x.setRequestHeader("x-file-name", encodeURIComponent(name));
+          x.upload.onprogress = e => e.lengthComputable && onProg && onProg(e.loaded / e.total);
+          x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (e) {} x.status === 200 ? ok(d) : bad(new Error(d.error || ("Upload failed (" + x.status + ")"))); };
+          x.onerror = () => bad(new Error("Network error during upload")); x.send(b64);
+        });
+      }
+      const loadImg = src => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("Can't open that image (HEIC isn't supported, use JPG or PNG)")); i.src = src; });
+      const canvasBlob = (c, q) => new Promise(ok => c.toBlob(ok, "image/jpeg", q));
+      async function prepImage(f) {
+        const url = URL.createObjectURL(f);
+        try {
+          const im = await loadImg(url), w = im.naturalWidth, h = im.naturalHeight;
+          let ext = (f.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+          if (ext === "gif" || (f.size <= 2500000 && Math.max(w, h) <= 2560 && ["jpg", "png", "webp"].includes(ext))) return { blob: f, ext, w, h };
+          const s = Math.min(1, 2048 / Math.max(w, h)), c = document.createElement("canvas");
+          c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          return { blob: await canvasBlob(c, 0.9), ext: "jpg", w: c.width, h: c.height };
+        } finally { URL.revokeObjectURL(url); }
+      }
+      async function prepVideo(f) {
+        const ext = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" }[f.type] || (f.name.split(".").pop() || "").toLowerCase();
+        if (!["mp4", "webm", "mov"].includes(ext)) throw new Error("Use an MP4, WEBM or MOV video");
+        if (f.size > 25 * 1024 * 1024) throw new Error("Video is " + (f.size / 1048576).toFixed(1) + " MB. The limit is 25 MB, so trim it first");
+        const url = URL.createObjectURL(f), v = document.createElement("video");
+        v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+        try {
+          await new Promise((ok, bad) => { v.onloadeddata = ok; v.onerror = () => bad(new Error("This browser can't open that video")); });
+          const duration = v.duration || 0;
+          await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(1, duration / 3 || 0); setTimeout(ok, 3000); });
+          const w = v.videoWidth, h = v.videoHeight, s = Math.min(1, 720 / Math.max(w, h)), c = document.createElement("canvas");
+          c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+          return { blob: f, ext, w, h, duration, poster: await canvasBlob(c, 0.85) };
+        } finally { URL.revokeObjectURL(url); }
+      }
+      const titleFrom = n => n.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "Untitled";
+
+      function makeGallery(panel) {
+        const coll = panel.dataset.gallery, Name = coll[0].toUpperCase() + coll.slice(1);
+        let data = { sections: [], items: [] }, queue = [];
+        panel.innerHTML = `
+          <div class="card"><h2 style="margin:0">Add ${coll}</h2>
+            <p class="small">Pick photos or videos (MP4/WEBM/MOV up to 25 MB). Give each a title: Google uses it to find the picture.</p>
+            <label>Files</label><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" data-k="files" />
+            <label>Section for these</label><select data-k="upSec"></select>
+            <div data-k="queue"></div>
+            <button data-k="go" hidden>Upload all</button><button class="ghost" data-k="clear" hidden>Clear</button>
+            <p class="status" data-k="upStatus"></p>
+            <p class="small">New uploads show on the site in about a minute (GitHub Pages rebuild).</p>
+          </div>
+          <div class="card"><h2 style="margin:0">Sections</h2>
+            <p class="small">Optional groups on the ${Name} page. Items with no section show under "More".</p>
+            <div data-k="secs"></div>
+            <div class="secrow"><input type="text" maxlength="60" placeholder="New section name" data-k="newSec" /><button data-k="addSec">Add</button></div>
+            <p class="status" data-k="secStatus"></p>
+          </div>
+          <div class="card"><h2 style="margin:0 0 6px">Published</h2><p class="small" data-k="count"></p><div data-k="list"></div></div>`;
+        const q = k => panel.querySelector(`[data-k="${k}"]`);
+        const sayK = (k, msg, kind) => { const e = q(k); e.textContent = msg || ""; e.className = "status" + (kind ? " " + kind : ""); };
+        const call = (action, body) => api(action, Object.assign({ collection: coll }, body));
+        const secOptions = (sel, val) => { sel.textContent = ""; sel.appendChild(new Option("No section", "")); data.sections.forEach(s => sel.appendChild(new Option(s.name, s.id))); sel.value = val || ""; };
+
+        async function load() {
+          try { const d = await (await fetch("../" + coll + "/" + coll + ".json?v=" + Date.now())).json(); data = Array.isArray(d) ? { sections: [], items: d } : { sections: d.sections || [], items: d.items || [] }; }
+          catch (e) { data = { sections: [], items: [] }; }
+          renderSecs(); renderList(); secOptions(q("upSec"), q("upSec").value);
+        }
+        function renderSecs() {
+          const box = q("secs"); box.textContent = "";
+          if (!data.sections.length) box.appendChild(el("p", "small", "No sections yet."));
+          data.sections.forEach((s, i) => {
+            const row = el("div", "secrow ed"), inp = el("input"); inp.type = "text"; inp.maxLength = 60; inp.value = s.name;
+            const save = el("button", "ghost", "Rename"), up = el("button", "ghost", "↑"), down = el("button", "ghost", "↓"), del = el("button", "danger", "Delete");
+            up.disabled = i === 0; down.disabled = i === data.sections.length - 1;
+            save.onclick = () => secCall("section", { id: s.id, name: inp.value }, "Renamed.");
+            const move = d => { const ids = data.sections.map(x => x.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]]; secCall("orderSections", { ids }, "Order saved."); };
+            up.onclick = () => move(-1); down.onclick = () => move(1);
+            del.onclick = () => confirm(`Delete section "${s.name}"? Its items stay, under "More".`) && secCall("deleteSection", { id: s.id }, "Section deleted.");
+            [inp, save, up, down, del].forEach(n => row.appendChild(n)); box.appendChild(row);
+          });
+        }
+        async function secCall(action, body, ok) {
+          sayK("secStatus", "Saving…");
+          try { const d = await call(action, body); data.sections = d.sections || data.sections; if (action === "deleteSection") data.items.forEach(m => { if (m.section === body.id) delete m.section; });
+            renderSecs(); renderList(); secOptions(q("upSec"), q("upSec").value); queue.forEach(it => secOptions(it.sel, it.sel.value)); sayK("secStatus", ok, "ok"); }
+          catch (e) { sayK("secStatus", e.message, "err"); }
+        }
+        q("addSec").onclick = async () => { const n = q("newSec").value.trim(); if (!n) return sayK("secStatus", "Type a name first.", "err"); await secCall("section", { name: n }, "Section added."); q("newSec").value = ""; };
+
+        function renderList() {
+          const box = q("list"); box.textContent = ""; q("count").textContent = data.items.length + (data.items.length === 1 ? " item" : " items");
+          if (!data.items.length) box.appendChild(el("p", "small", "None yet."));
+          data.items.forEach(m => {
+            const row = el("div", "gq"), img = el("img"); img.src = "../" + coll + "/" + (m.poster || m.src); img.alt = ""; img.loading = "lazy";
+            const g = el("div", "grow"), t = el("input"); t.type = "text"; t.maxLength = 120; t.value = m.title;
+            const cap = el("input"); cap.type = "text"; cap.maxLength = 500; cap.value = m.caption || ""; cap.placeholder = "Caption (optional)";
+            const sel = el("select"); secOptions(sel, m.section);
+            const meta = el("p", "small", (m.type === "video" ? "Video" : "Image") + " · " + m.id);
+            const save = el("button", "ghost", "Save"), del = el("button", "danger", "Delete"), st = el("p", "status");
+            save.onclick = async () => { save.disabled = true; st.textContent = "Saving…"; st.className = "status";
+              try { const d = await call("item", { id: m.id, title: t.value, caption: cap.value, section: sel.value }); Object.assign(m, d.item); if (!d.item.section) delete m.section; st.textContent = "Saved."; st.className = "status ok"; }
+              catch (e) { st.textContent = e.message; st.className = "status err"; } save.disabled = false; };
+            del.onclick = async () => { if (!confirm(`Delete "${m.title}"? The file is removed from the site too.`)) return; del.disabled = true;
+              try { await call("deleteItem", { id: m.id }); data.items = data.items.filter(x => x !== m); renderList(); }
+              catch (e) { st.textContent = e.message; st.className = "status err"; del.disabled = false; } };
+            [meta, t, cap, sel, save, del, st].forEach(n => g.appendChild(n)); row.appendChild(img); row.appendChild(g); box.appendChild(row);
+          });
+        }
+
+        function renderQueue() {
+          const box = q("queue"); box.textContent = "";
+          queue.forEach(it => {
+            const row = el("div", "gq");
+            const th = it.file.type.startsWith("video") ? el("video") : el("img"); th.src = it.url; if (th.tagName === "VIDEO") { th.muted = true; th.preload = "metadata"; }
+            const g = el("div", "grow"); g.appendChild(el("p", "small", it.file.name + " · " + (it.file.size / 1048576).toFixed(1) + " MB"));
+            [it.title, it.cap, it.sel, it.st].forEach(n => g.appendChild(n));
+            row.appendChild(th); row.appendChild(g); box.appendChild(row);
+          });
+          q("go").hidden = q("clear").hidden = !queue.length;
+        }
+        q("files").onchange = () => {
+          [...q("files").files].forEach(f => {
+            const title = el("input"); title.type = "text"; title.maxLength = 120; title.value = titleFrom(f.name);
+            const cap = el("input"); cap.type = "text"; cap.maxLength = 500; cap.placeholder = "Caption (optional)";
+            const sel = el("select"); secOptions(sel, q("upSec").value);
+            queue.push({ file: f, url: URL.createObjectURL(f), title, cap, sel, st: el("p", "status") });
+          });
+          q("files").value = ""; renderQueue();
+        };
+        q("upSec").onchange = () => queue.forEach(it => it.sel.value = q("upSec").value);
+        q("clear").onclick = () => { queue.forEach(it => URL.revokeObjectURL(it.url)); queue = []; renderQueue(); sayK("upStatus", ""); };
+        q("go").onclick = async () => {
+          q("go").disabled = true; let done = 0, failed = 0;
+          for (const it of [...queue]) {
+            const set = (m, k) => { it.st.textContent = m; it.st.className = "status" + (k ? " " + k : ""); };
+            if (!it.title.value.trim()) { set("Add a title.", "err"); failed++; continue; }
+            try {
+              set("Preparing…");
+              const isVid = it.file.type.startsWith("video") || /\.(mp4|webm|mov)$/i.test(it.file.name);
+              const p = isVid ? await prepVideo(it.file) : await prepImage(it.file);
+              let poster = null;
+              if (p.poster) { set("Uploading thumbnail…"); poster = await upload(coll, p.poster, "jpg", it.title.value + " poster"); }
+              const up = await upload(coll, p.blob, p.ext, it.title.value, f => set("Uploading " + Math.round(f * 100) + "%"));
+              set("Saving…");
+              const d = await call("item", { title: it.title.value, caption: it.cap.value, section: it.sel.value, src: up.path, srcSha: up.sha,
+                poster: poster && poster.path, posterSha: poster && poster.sha, w: p.w, h: p.h, duration: p.duration });
+              data.items.unshift(d.item); set("Done.", "ok"); done++;
+              URL.revokeObjectURL(it.url); queue = queue.filter(x => x !== it);
+            } catch (e) { set(e.message, "err"); failed++; }
+          }
+          renderQueue(); renderList(); q("go").disabled = false;
+          sayK("upStatus", done + " uploaded" + (failed ? ", " + failed + " need attention" : "") + ".", failed ? "err" : "ok");
+        };
+        load();
+      }
+      document.querySelectorAll("[data-gallery]").forEach(makeGallery);
     </script>
   <script src="../center.js" defer></script>
 </body>

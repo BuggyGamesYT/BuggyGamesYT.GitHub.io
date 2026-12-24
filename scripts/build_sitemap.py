@@ -56,9 +56,32 @@ for e in entries:
         if reviews:
             e["lastmod"] = max([e["lastmod"] or ""] + [(r.get("updated") or "")[:10] for r in reviews]) or e["lastmod"]
 
+# Gallery images and videos (/memes, /photos) live in <coll>.json, so add them explicitly.
+for coll in ("memes", "photos"):
+    try:
+        d = json.load(open(os.path.join(ROOT, coll, coll + ".json"), encoding="utf-8"))
+    except Exception:
+        continue
+    items = d if isinstance(d, list) else d.get("items") or []
+    for e in entries:
+        if e["loc"] != BASE + coll + "/":
+            continue
+        e.setdefault("videos", [])
+        for m in items:
+            page = BASE + coll + "/"
+            if m.get("type") == "video":
+                e["videos"].append(m)
+                if m.get("poster"):
+                    e["images"].append((page + m["poster"], m.get("title", "")))
+            else:
+                e["images"].append((page + m["src"], m.get("title", "")))
+        dates = [(m.get("updated") or "")[:10] for m in items]
+        if dates:
+            e["lastmod"] = max([e["lastmod"] or ""] + dates) or e["lastmod"]
+
 entries.sort(key=lambda e: (e["loc"] != BASE, e["loc"]))
 x = ['<?xml version="1.0" encoding="UTF-8"?>',
-     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">']
 for e in entries:
     x.append("  <url>")
     x.append(f"    <loc>{html.escape(e['loc'])}</loc>")
@@ -72,6 +95,18 @@ for e in entries:
         x.append("    <image:image>")
         x.append(f"      <image:loc>{html.escape(img[0])}</image:loc>")
         x.append("    </image:image>")
+    for m in e.get("videos", []):
+        page = e["loc"]
+        x.append("    <video:video>")
+        x.append(f"      <video:thumbnail_loc>{html.escape(page + (m.get('poster') or m['src']))}</video:thumbnail_loc>")
+        x.append(f"      <video:title>{html.escape(m.get('title', '')[:100])}</video:title>")
+        x.append(f"      <video:description>{html.escape((m.get('caption') or m.get('title', ''))[:2048])}</video:description>")
+        x.append(f"      <video:content_loc>{html.escape(page + m['src'])}</video:content_loc>")
+        if m.get("duration"):
+            x.append(f"      <video:duration>{max(1, int(round(m['duration'])))}</video:duration>")
+        if m.get("created"):
+            x.append(f"      <video:publication_date>{m['created'][:19]}+00:00</video:publication_date>")
+        x.append("    </video:video>")
     x.append("  </url>")
 x.append("</urlset>")
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(x) + "\n")

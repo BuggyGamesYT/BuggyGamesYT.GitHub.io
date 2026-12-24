@@ -5,8 +5,11 @@ on:
     branches: [main]
     paths:
       - "reviews/**"
+      - "memes/**"
+      - "photos/**"
       - "**/index.html"
       - "scripts/build_sitemap.py"
+      - "scripts/build_galleries.py"
   workflow_dispatch:
 
 permissions:
@@ -26,14 +29,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Pre-render galleries
+        run: python scripts/build_galleries.py
       - name: Build sitemap.xml
         run: python scripts/build_sitemap.py
       - name: Commit if changed
         run: |
-          if git diff --quiet -- sitemap.xml; then echo "No sitemap change"; exit 0; fi
+          if git diff --quiet -- sitemap.xml memes/index.html photos/index.html; then echo "No change"; exit 0; fi
           git config user.name "BuggyGamesYT"
           git config user.email "auztiin500@gmail.com"
-          git add sitemap.xml
-          git commit -m "Update sitemap"
+          git add sitemap.xml memes/index.html photos/index.html
+          git commit -m "Update sitemap and galleries"
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
           exit 1

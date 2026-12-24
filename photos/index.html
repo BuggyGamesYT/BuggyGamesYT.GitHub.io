@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      try { var t = localStorage.getItem("buggy-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photos · Buggy Games YT</title>
+    <meta name="description" content="Photos from Buggy Games YT: random shots, setups, pets and more. Tap any photo to see it full size." />
+    <link rel="canonical" href="https://buggygamesyt.github.io/photos/" />
+    <meta property="og:title" content="Photos · Buggy Games YT" />
+    <meta property="og:description" content="Photos from Buggy Games YT: random shots, setups, pets and more. Tap any photo to see it full size." />
+    <meta property="og:image" content="https://buggygamesyt.github.io/hero.png" />
+    <meta property="og:type" content="website" />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../gallery/gallery.css" />
+    <meta name="theme-color" content="#1d1d1f">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }</script>
+    <!--GALLERY-LD:START--><!--GALLERY-LD:END-->
+  <link rel="stylesheet" href="../center.css">
+</head>
+  <body>
+    <div class="page" id="top">
+      <main class="main" data-coll="photos">
+        <div class="links" style="margin:24px 0 0"><a class="btn x-rgb" href="../index.html">← Back to Buggy Games YT</a></div>
+        <section class="section">
+          <div class="head">
+            <p class="head__eyebrow">Photos</p>
+            <h1>Photos</h1>
+            <p class="muted">Random shots from my life. Tap any photo to see it big.</p>
+          </div>
+          <input class="gl-search" id="glSearch" type="search" placeholder="Search photos…" aria-label="Search photos" autocomplete="off" enterkeyhint="search" />
+          <div class="gl-chips" id="glChips" hidden></div>
+          <p class="gl-count" id="glCount" aria-live="polite"></p>
+          <div id="glGrid"><!--GALLERY:START--><p class="gl-empty">Nothing here yet. Check back soon.</p><!--GALLERY:END--></div>
+        </section>
+      </main>
+      <footer class="footer muted" style="padding:32px 0">Buggy Games YT · Stay positive and have a wonderful day.</footer>
+    </div>
+    <div class="gl-lb" id="glLb" hidden role="dialog" aria-modal="true" aria-labelledby="glLbTitle">
+      <div class="gl-lb__top"><span class="gl-lb__pos" id="glLbPos"></span>
+        <div class="gl-lb__btns"><button type="button" id="glShare">Share</button><button type="button" id="glClose" aria-label="Close">✕</button></div></div>
+      <div class="gl-lb__stage" id="glStage">
+        <button type="button" class="gl-lb__nav gl-lb__prev" id="glPrev" aria-label="Previous">‹</button>
+        <button type="button" class="gl-lb__nav gl-lb__next" id="glNext" aria-label="Next">›</button>
+      </div>
+      <div class="gl-lb__info"><h2 id="glLbTitle"></h2><p id="glLbCap"></p></div>
+    </div>
+    <script src="../gallery/gallery.js" defer></script>
+  <script src="../center.js" defer></script>
+</body>
+</html>
