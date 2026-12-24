@@ -2,6 +2,18 @@
   "sections": [],
   "items": [
     {
+      "id": "crimmas-spurrit-cat",
+      "type": "image",
+      "src": "media/crimmas-spurrit-cat-my1z2ry1euj.png",
+      "srcSha": "544c50b4d62d99a272ea0604f69500637a1110ec",
+      "created": "2026-12-24T19:46:34.005Z",
+      "w": 864,
+      "h": 1152,
+      "title": "Crimmas Spurrit Cat",
+      "caption": "Holiday Cat Meme inspired by the \"Diabetus Cat Vine\": https://youtube.com/shorts/01sLOBjcWYw",
+      "updated": "2026-12-24T19:46:34.005Z"
+    },
+    {
       "id": "crimmas-spirit-cat",
       "type": "image",
       "src": "media/crimmas-spirit-cat-my1yxhcxq10.jpg",
