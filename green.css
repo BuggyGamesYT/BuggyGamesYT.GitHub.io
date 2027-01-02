@@ -23,3 +23,27 @@
 @media (max-width: 767px) { .hero__img { object-position: 62% 50%; } }
 /* Letters inside the green rainbow outline (Buggy, Subscribe, stats...) are dark green, in both themes. */
 .x-outline[data-n]::after, .stat__fig[data-n]::after { -webkit-text-fill-color: #0a3316 !important; color: #0a3316 !important; }
+/* Animated hero (Buggy, 2027-01-02): slow camera drift, plus green glitch slices that tear across every few seconds. */
+.hero__glitch { position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: 0;
+  background: url(hero.jpg) 40% 60% / cover no-repeat; mix-blend-mode: screen;
+  filter: sepia(1) hue-rotate(65deg) saturate(5) brightness(1.15); }
+@media (max-width: 767px) { .hero__glitch { background-position: 62% 50%; } }
+.hero__img { animation: hero-drift 18s ease-in-out infinite alternate, hero-flick 7s steps(1) infinite; }
+.hero__glitch { animation: hero-drift 18s ease-in-out infinite alternate, hero-tear 7s steps(1) infinite; }
+@keyframes hero-drift { from { scale: 1.03; translate: 0 0; } to { scale: 1.12; translate: -2% -1.5%; } }
+@keyframes hero-flick {
+  0%, 85%, 90%, 92%, 95%, 100% { filter: none; }
+  86% { filter: brightness(1.35) contrast(1.2) saturate(1.4); }
+  88% { filter: brightness(.8) contrast(1.3); }
+  93% { filter: brightness(1.25) saturate(1.6); }
+}
+@keyframes hero-tear {
+  0%, 85%, 90.5%, 92%, 95%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  86% { opacity: .9; transform: translateX(-14px); clip-path: inset(18% 0 68% 0); }
+  87% { opacity: .9; transform: translateX(12px); clip-path: inset(52% 0 33% 0); }
+  88% { opacity: .8; transform: translateX(-8px); clip-path: inset(6% 0 82% 0); }
+  89% { opacity: .9; transform: translateX(18px); clip-path: inset(71% 0 14% 0); }
+  93% { opacity: .85; transform: translateX(-16px); clip-path: inset(38% 0 48% 0); }
+  94% { opacity: .85; transform: translateX(9px); clip-path: inset(84% 0 4% 0); }
+}
+@media (prefers-reduced-motion: reduce) { .hero__img, .hero__glitch { animation: none; } .hero__glitch { display: none; } }

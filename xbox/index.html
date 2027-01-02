@@ -334,9 +334,9 @@
           ctx.globalCompositeOperation = "screen";
           zones.forEach(function (z) {
             var g = ctx.createLinearGradient(z.x - 30, 0, z.x + z.w + 30, 0);
-            g.addColorStop(0, "rgba(91,43,255,0)");
-            g.addColorStop(0.5, "rgba(91,43,255,0.08)");
-            g.addColorStop(1, "rgba(91,43,255,0)");
+            g.addColorStop(0, "rgba(0,255,65,0)");
+            g.addColorStop(0.5, "rgba(0,255,65,0.08)");
+            g.addColorStop(1, "rgba(0,255,65,0)");
             ctx.fillStyle = g;
             ctx.fillRect(z.x - 30, z.y, z.w + 60, z.h);
           });
@@ -371,9 +371,9 @@
                 for (var d = 0; d < it.len; d += it.dash + 2) {
                   if (Math.random() < 0.1) continue;
                   var dw = Math.min(it.dash, it.len - d);
-                  ctx.fillStyle = "#FF4D7A";
+                  ctx.fillStyle = "#7FFF00";
                   ctx.fillRect(x + d - 1, ry, dw, it.lh);
-                  ctx.fillStyle = "#2F5BFF";
+                  ctx.fillStyle = "#00C853";
                   ctx.fillRect(x + d + 1, ry + it.lh, dw, it.lh);
                 }
               }
