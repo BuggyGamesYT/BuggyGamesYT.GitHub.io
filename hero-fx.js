@@ -1,4 +1,4 @@
-/* Hero overlay: floating low-poly rock shards and green code rain over hero.jpg. */
+/* Hero overlay: green code rain falling over the still hero art (the real rocks bob in hero-rocks.png). */
 (function () {
   var c = document.querySelector('.hero__fx');
   if (!c || !c.getContext) return;
@@ -18,8 +18,6 @@
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = b.width; H = b.height;
     c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    shards = []; var n = Math.round(Math.max(8, Math.min(18, W / 40)));
-    for (var i = 0; i < n; i++) shards.push(shard());
     drops = []; var cols = Math.floor(W / fs);
     for (var j = 0; j < cols; j += 3) drops.push({ x: j * fs + r(0, fs), y: r(-H, H), v: r(60, 140), len: 6 + (Math.random() * 10 | 0), ch: [] });
   }
@@ -60,7 +58,6 @@
       }
     }
     x.globalAlpha = 1;
-    for (var j = 0; j < shards.length; j++) drawShard(shards[j], t);
   }
   size();
   var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(size, 200); });
