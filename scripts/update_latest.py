@@ -55,7 +55,7 @@ block = f'''<section class="section" id="latest" data-nav="Latest">
           </div>
           <div class="pair">
             <figure class="band">
-              <img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="{t}" />
+              <div class="band__thumb"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="{t}" /></div>
               <figcaption>{t}</figcaption>
             </figure>
             <aside class="callout" aria-label="Latest upload">

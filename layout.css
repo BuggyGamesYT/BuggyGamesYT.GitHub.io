@@ -1,0 +1,30 @@
+/* Homepage layout below the hero (Buggy, 2027-01-02): everything centered, clean thumbnails, tidy table. */
+.section > .head { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.section > .head h2 { max-width: 30ch; margin-inline: auto; text-wrap: balance; }
+.section > .prose { margin-inline: auto; text-align: center; max-width: 62ch; }
+.section > .aside, .section > .callout { margin-inline: auto; text-align: center; max-width: 560px; }
+.section .callout, .section .aside { justify-items: center; text-align: center; }
+.section .callout .links, .section .aside .links, .cards .links { justify-content: center; }
+.section .callout .btn { justify-self: center; }
+
+/* Video thumbnails: 16:9 and zoomed so YouTube's black letterbox bars are cropped off. */
+.cards__media, .band__thumb { aspect-ratio: 16 / 9; overflow: hidden; width: 100%; max-height: none; padding: 0; margin: 0 0 14px; border-radius: var(--r-s); display: block; background: #000; }
+.cards__media img, .band__thumb img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; transform: scale(1.35); mix-blend-mode: normal !important; border-radius: 0; display: block; }
+.band__thumb { margin: 0; border-radius: var(--r-xl); }
+.band { text-align: center; }
+
+/* Top glitches: equal-height cards, Watch buttons lined up at the bottom. */
+.cards { align-items: stretch; }
+.cards > div { display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; }
+.cards > div > h3 { flex: 1 0 auto; }
+.cards > div > .links { margin-top: auto; }
+
+/* Latest upload: thumbnail and box centered side by side on desktop. */
+.section > .pair { align-items: center; max-width: 1000px; margin-inline: auto; }
+.pair > .callout { margin-inline: auto; }
+
+/* Game with me: keep the columns together. */
+#play .table-wrap { max-width: 800px; margin-inline: auto; }
+@media (max-width: 760px) { #play .table-wrap { margin-inline: -12px; } }
+.foot { text-align: center; }
+.foot nav { justify-content: center; }
