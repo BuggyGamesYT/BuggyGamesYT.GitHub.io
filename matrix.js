@@ -1,6 +1,6 @@
 /* Light matrix rain behind the page. */
 (function () {
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var calm = window.buggyCalm || (window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false });
   var c = document.createElement('canvas');
   c.className = 'x-matrix';
   c.setAttribute('aria-hidden', 'true');
@@ -21,7 +21,9 @@
   size();
   addEventListener('resize', size);
   var last = 0, run = true;
-  document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run) requestAnimationFrame(tick); });
+  function sync() { var go = !document.hidden && !calm.matches; if (go && !run) { run = true; requestAnimationFrame(tick); } else if (!go) { run = false; x.clearRect(0, 0, w, h); } }
+  document.addEventListener('visibilitychange', sync);
+  if (calm.addEventListener) calm.addEventListener('change', sync);
   function tick(t) {
     if (!run) return;
     requestAnimationFrame(tick);
@@ -42,5 +44,5 @@
       drops[i] += 1;
     }
   }
-  requestAnimationFrame(tick);
+  run = false; sync();
 })();

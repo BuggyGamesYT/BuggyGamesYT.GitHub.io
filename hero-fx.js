@@ -2,7 +2,7 @@
 (function () {
   var c = document.querySelector('.hero__fx');
   if (!c || !c.getContext) return;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { c.style.display = 'none'; return; }
+  var calm = window.buggyCalm || (window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false });
   var x = c.getContext('2d'), W = 0, H = 0, dpr = 1, shards = [], drops = [], fs = 14;
   var glyphs = Array.from('ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789');
   function r(a, b) { return a + Math.random() * (b - a); }
@@ -61,8 +61,10 @@
   }
   size();
   var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(size, 200); });
-  function setOn(v) { if (v && !on) { on = true; prev = 0; requestAnimationFrame(frame); } else if (!v) on = false; }
-  document.addEventListener('visibilitychange', function () { setOn(!document.hidden); });
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { setOn(e[0].isIntersecting && !document.hidden); }).observe(c);
-  requestAnimationFrame(frame);
+  var seen = true;
+  function sync() { var v = seen && !document.hidden && !calm.matches; if (v && !on) { on = true; prev = 0; requestAnimationFrame(frame); } else if (!v) { on = false; x.clearRect(0, 0, W, H); } }
+  document.addEventListener('visibilitychange', sync);
+  if (calm.addEventListener) calm.addEventListener('change', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); }).observe(c);
+  on = false; sync();
 })();

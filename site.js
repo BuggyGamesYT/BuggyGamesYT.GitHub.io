@@ -63,7 +63,8 @@
       header.innerHTML = '<button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-seg">' +
         '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Menu</span></button>' +
         '<nav class="seg" id="nav-seg" aria-label="Sections">' +
-        each(sections, function (s) { return '<a href="#' + esc(s.id) + '">' + esc(s.getAttribute("data-nav")) + "</a>"; }) + "</nav>" +
+        each(sections, function (s) { return '<a href="#' + esc(s.id) + '">' + esc(s.getAttribute("data-nav")) + "</a>"; }) +
+        (window.buggyLite ? '<button class="lite-btn" id="lite-btn" type="button" aria-pressed="false">Lite mode <span class="lite-btn__state">Off</span></button>' : '') + "</nav>" +
         '<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch to dark theme"><span class="theme-btn__icon" aria-hidden="true"></span><span>Theme</span></button>';
     }
     [].slice.call(doc.querySelectorAll(".foot nav[data-auto]")).forEach(function (n) {
@@ -120,6 +121,13 @@
       nav.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".seg a")) setOpen(false); });
       doc.addEventListener("click", function (e) { if (!nav.contains(e.target)) setOpen(false); });
       doc.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    }
+
+    var lb = doc.getElementById("lite-btn");
+    if (lb && window.buggyLite) {
+      var paint = function () { var on = window.buggyLite.on; lb.setAttribute("aria-pressed", on ? "true" : "false"); lb.lastChild.textContent = on ? "On" : "Off"; };
+      paint();
+      lb.addEventListener("click", function (e) { e.stopPropagation(); window.buggyLite.set(!window.buggyLite.on); paint(); });
     }
 
     var seg = doc.querySelector(".seg");

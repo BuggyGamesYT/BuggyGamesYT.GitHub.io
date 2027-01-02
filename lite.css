@@ -1,0 +1,24 @@
+/* Lite mode: everything holds still and the costly effects are hidden. */
+html.lite *, html.lite *::before, html.lite *::after { animation: none !important; transition: none !important; }
+html.lite .x-matrix, html.lite .x-glitch, html.lite .x-hero-px, html.lite .hero__fx { display: none !important; }
+html.lite * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* The Lite mode switch at the bottom of the Menu. */
+.nav .seg .lite-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap, 44px); padding: 0 16px;
+  border: 0; border-radius: var(--r-m); background: transparent; color: var(--text-primary-on); font: inherit; font-size: 16px; cursor: pointer; width: 100%;
+  background-image: linear-gradient(90deg, transparent, rgba(136,136,136,.9) 6%, rgba(136,136,136,.9) 94%, transparent);
+  background-size: 62% 2px; background-position: 50% 0; background-repeat: no-repeat; }
+.lite-btn__state { display: inline-block; min-width: 2.6em; padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: #1a4226; color: #7dff9a; border: 1px solid #39ff14; }
+.lite-btn[aria-pressed="true"] .lite-btn__state { background: #39ff14; color: #06200c; }
+
+/* Older browsers that don't understand light-dark() colours: fall back to the dark green theme. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --text-primary: #f5f5f7; --text-secondary: #9dbba5; --text-tertiary: #f5f5f74d;
+    --text-primary-on: #e3f5e7; --text-secondary-on: #8fb39a;
+    --fill-primary: #0f2e18; --fill-primary-on: #0a140c; --fill-secondary: #f5f5f780;
+    --fill-tertiary: #132419; --fill-segment: #1a4226; --fill-system-red: #f1555b;
+    --transparent-primary: #f5f5f74d; --stroke-primary: #f5f5f724; --stroke-secondary: #f5f5f712; --stroke-primary-on: #1d1d1f1a; --stroke-composer: #1d1d1f80; --hover-wash: #f5f5f70d; --hover-wash-primary-on: #1d1d1f14;
+    --mat-regular: rgb(10 24 14 / 0.55); --mat-thin: rgb(10 24 14 / 0.4); --mat-agent: rgb(10 24 14 / 0.7);
+  }
+}

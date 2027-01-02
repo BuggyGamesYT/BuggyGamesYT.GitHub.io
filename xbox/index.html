@@ -179,6 +179,8 @@
   <link rel="stylesheet" href="../matrix.css" />
     <link rel="stylesheet" href="../center.css">
     <link rel="stylesheet" href="../green.css" />
+    <link rel="stylesheet" href="../lite.css" />
+    <script src="../lite.js"></script>
 </head>
   <body>
     <div class="page" id="top">
@@ -231,7 +233,7 @@
       (function () {
         var canvas = document.querySelector(".x-glitch");
         if (!canvas || !canvas.getContext) return;
-        var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var motion = window.buggyCalm || window.matchMedia("(prefers-reduced-motion: reduce)");
         var ctx = canvas.getContext("2d");
         var COLORS = ["#00FF41", "#39FF14", "#0E9A3A", "#00E676", "#7FFF00"];
         var SPARK = ["#FFFFFF", "#D4FFDD", "#A8FFB8"];
