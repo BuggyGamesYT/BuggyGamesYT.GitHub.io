@@ -31,3 +31,6 @@
 /* Overlay canvas for the code rain: above the hero art, under the scrim and the words. */
 .hero__fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; background: transparent; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .hero__fx { display: none; } }
+/* Next step box: sits under the hero instead of over the art (Buggy, 2027-01-02). */
+.hero-next { max-width: 560px; margin: 16px auto 0; text-align: center; justify-items: center; }
+.hero-next .links { justify-content: center; }
