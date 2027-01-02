@@ -168,7 +168,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }</script>
-  <link rel="stylesheet" href="center.css">
+  <link rel="stylesheet" href="matrix.css" />
+    <link rel="stylesheet" href="center.css">
 </head>
   <body>
     <div class="page" id="top">
@@ -178,7 +179,7 @@
           <img class="hero__img" src="hero.png" alt="A glitchy character falling through a broken floor" />
           <canvas class="x-hero-px" aria-hidden="true"></canvas>
           <div class="hero__copy">
-            <span class="x-avatar-ring x-rgb"><img class="x-avatar" src="avatar.jpg" alt="Buggy Games YT logo, a glitchy B" /></span>
+            <span class="x-avatar-ring x-rgb"><img class="x-avatar" src="avatar.jpg" alt="Buggy Games YT logo, a green BG in matrix code" /></span>
             <p class="hero__eyebrow"><span class="x-outline" data-n="Buggy Games YT">Buggy Games YT</span></p>
             <h1><span class="x-rainbow">Hey, I'm </span><span class="x-outline" data-n="Buggy">Buggy</span><span class="x-rainbow">.</span></h1>
             <p class="hero__sub">
@@ -656,5 +657,6 @@
     </script>
   <script>document.querySelectorAll(".stat__fig").forEach(function(e){e.setAttribute("data-n",e.textContent.trim())});</script>
 <script src="center.js" defer></script>
+  <script src="matrix.js" defer></script>
 </body>
 </html>
