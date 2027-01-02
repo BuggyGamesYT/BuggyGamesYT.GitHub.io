@@ -28,3 +28,16 @@
 @media (max-width: 760px) { #play .table-wrap { margin-inline: -12px; } }
 .foot { text-align: center; }
 .foot nav { justify-content: center; }
+/* Desktop: the Menu dropdown is a compact list under the button, not the full bar width. */
+@media (min-width: 768px) { .nav .seg { right: auto !important; width: 300px; } }
+
+/* Hero: dark emerald tint over the stone floor and shadows; the character in the middle keeps his colours. */
+.hero__tint { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: rgba(0, 40, 18, 0.55); mix-blend-mode: color;
+  -webkit-mask-image: radial-gradient(circle at 62% 45%, transparent 14%, black 32%);
+  mask-image: radial-gradient(circle at 62% 45%, transparent 14%, black 32%); }
+@media (max-width: 760px) { .hero__tint {
+  -webkit-mask-image: radial-gradient(circle at 60% 45%, transparent 24%, black 44%);
+  mask-image: radial-gradient(circle at 60% 45%, transparent 24%, black 44%); } }
+/* Hero fade at the bottom and left: dark Matrix green instead of navy. */
+:root { --hero-surface: #07180d; --hero-scrim-strong: rgb(4 22 10 / 0.8); --hero-scrim-soft: rgb(4 22 10 / 0.3); --hero-scrim-side: rgb(4 22 10 / 0.45); }

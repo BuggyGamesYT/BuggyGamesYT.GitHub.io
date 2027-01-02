@@ -211,7 +211,8 @@ small { font-size: max(var(--size-caption), 0.85em); }
   cursor: pointer;
 }
 .menu-btn[aria-expanded="true"] { background: var(--fill-primary-on); color: var(--text-primary); }
-@media (max-width: 767px) {
+/* Compact Menu dropdown on every screen size (Buggy, 2027-01-02). */
+@media all {
   .nav { position: sticky; justify-self: stretch; justify-content: space-between; width: 100%; box-sizing: border-box; }
   .menu-btn { display: inline-flex; }
   .theme-btn { height: var(--tap); }

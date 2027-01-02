@@ -120,7 +120,6 @@
       nav.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".seg a")) setOpen(false); });
       doc.addEventListener("click", function (e) { if (!nav.contains(e.target)) setOpen(false); });
       doc.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
-      window.addEventListener("resize", function () { if (window.innerWidth >= 768) setOpen(false); }, { passive: true });
     }
 
     var seg = doc.querySelector(".seg");

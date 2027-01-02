@@ -66,7 +66,7 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-hidden *, .x-hidden *::before, .x-hidden *::after { animation-play-state: paused !important; }
 .nav .seg a { justify-content: center !important; text-align: center !important; }
 /* Phone Menu dropdown: no ring around each item, just a short centered line between items (Buggy, 2026-12-21) */
-@media (max-width: 767px) {
+@media all {
   .nav .seg a::before { content: none !important; }
 }
 /* Smooth, slow motion everywhere, matching the big video cards (Buggy, 2026-12-21).
@@ -75,7 +75,7 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
 .x-rainbow, .stat__fig[data-n], .x-outline[data-n] { animation-duration: 6s !important; animation-timing-function: linear !important; }
 .x-rgb:not(.btn)::after { animation: none !important; }
 /* Phone Menu: pixel coffins on each side of every item + short divider lines (Buggy, 2026-12-21) */
-@media (max-width: 767px) {
+@media all {
   /* Pixel coffins (Buggy's image, coffin-l/r.png) on each side, head toward the word (flipped 2026-12-21), centered under Menu and Theme (--dl/--dr set by center.js) */
   .nav .seg a::before, .nav .seg a::after { content: "" !important; position: absolute;
     width: 40px; height: 22px; padding: 0; inset: auto; top: 50%; left: var(--dl, 25%); transform: translate(-50%, -50%); background: url(coffin-r.png) center / contain no-repeat; opacity: 1;
@@ -85,14 +85,14 @@ input[type="search"], .pick__search, .rv-search { text-align: center; margin-lef
   :root[data-theme="dark"] .nav .seg a { background-color: transparent; }
 }
 /* Phone top bar: Menu and Theme pushed apart toward the ends (Buggy, 2026-12-21) */
-@media (max-width: 767px) { header.nav.nav.nav { justify-content: space-between !important; padding-inline: 18px !important; } header.nav > button { margin: 0 !important; } }
+@media all { header.nav.nav.nav { justify-content: space-between !important; padding-inline: 18px !important; } header.nav > button { margin: 0 !important; } }
 /* Phone Menu: coffins sit on the 6 divider lines (between items), not beside each item (Buggy, 2026-12-21) */
-@media (max-width: 767px) {
+@media all {
   .nav .seg a:first-child::before, .nav .seg a:first-child::after { content: none !important; }
   .nav .seg a + a::before, .nav .seg a + a::after { top: 4px !important; }
 }
 /* Phone Menu, latest (Buggy, 2026-12-21): no coffins, just longer plain grey divider lines */
-@media (max-width: 767px) {
+@media all {
   .nav .seg a::before, .nav .seg a::after, .nav .seg a + a::before, .nav .seg a + a::after { content: none !important; }
   .nav .seg a + a { background-image: linear-gradient(90deg, transparent, rgba(136,136,136,.9) 6%, rgba(136,136,136,.9) 94%, transparent) !important;
     background-size: 62% 2px !important; background-position: 50% 0 !important; background-repeat: no-repeat !important; }
