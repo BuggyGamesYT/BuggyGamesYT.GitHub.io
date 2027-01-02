@@ -6,8 +6,8 @@
   c.setAttribute('aria-hidden', 'true');
   document.body.prepend(c);
   var x = c.getContext('2d');
-  var chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*+=<>:'.split('');
-  var fs = 16, cols = 0, drops = [], w = 0, h = 0, dpr = 1;
+  var chars = Array.from('ｦｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ012345789Z:."=*+-<>¦|');
+  var fs = 18, cols = 0, drops = [], w = 0, h = 0, dpr = 1;
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = innerWidth; h = innerHeight;
@@ -16,7 +16,7 @@
     var n = Math.ceil(w / fs);
     for (var i = cols; i < n; i++) drops[i] = Math.random() * -h / fs;
     cols = n;
-    x.font = fs + 'px monospace';
+    x.font = 'bold ' + fs + 'px "MS Gothic", "Noto Sans Mono CJK JP", "Noto Sans JP", "Hiragino Kaku Gothic ProN", monospace';
   }
   size();
   addEventListener('resize', size);
@@ -31,12 +31,12 @@
     x.fillStyle = 'rgba(0,0,0,0.12)';
     x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = 'source-over';
-    x.font = fs + 'px monospace';
+    x.font = 'bold ' + fs + 'px "MS Gothic", "Noto Sans Mono CJK JP", "Noto Sans JP", "Hiragino Kaku Gothic ProN", monospace';
     for (var i = 0; i < cols; i += 2) {
       var y = drops[i] * fs;
       if (y > 0) {
         x.fillStyle = Math.random() < 0.08 ? '#c8ffd4' : '#00ff41';
-        x.fillText(chars[(Math.random() * chars.length) | 0], i * fs, y);
+        x.save(); x.translate(i * fs + fs, y); x.scale(-1, 1); x.fillText(chars[(Math.random() * chars.length) | 0], 0, 0); x.restore();
       }
       if (y > h && Math.random() > 0.975) drops[i] = 0;
       drops[i] += 1;
