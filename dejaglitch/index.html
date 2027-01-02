@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#06140a" />
+<meta name="theme-color" content="#020805" />
 <title>Déjà Glitch · Buggy Games YT</title>
 <meta name="description" content="Trapped in a looping simulation. Spot the glitch, turn back. Dodge the Agents in slow-mo. A game by Buggy Games YT." />
 <link rel="icon" href="icon.png" />
@@ -17,7 +17,7 @@
   #rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9; pointer-events: none; display: none; }
   .panel.show { display: flex; }
   .box { max-width: 560px; width: 100%; max-height: 92vh; overflow: auto; background: rgba(2,14,6,.94); border: 1px solid #1f7a3f; box-shadow: 0 0 30px rgba(40,255,120,.18); padding: 22px; border-radius: 10px; }
-  h1 { margin: 0 0 4px; font-size: 40px; letter-spacing: 2px; color: #eafff0; text-shadow: -2px 0 #ff2a6d, 2px 0 #21ff59, 0 0 18px rgba(60,255,140,.6); }
+  h1 { margin: 0 0 4px; font-size: 40px; letter-spacing: 2px; color: #eafff0; text-shadow: -2px 0 #ff2a6d, 2px 0 #21f0ff, 0 0 18px rgba(60,255,140,.6); }
   h2 { margin: 0 0 12px; color: #7dffaa; font-size: 20px; }
   p, li { line-height: 1.5; font-size: 14px; color: #b6f5c8; }
   ul { padding-left: 20px; margin: 8px 0; }
@@ -46,8 +46,6 @@
   #pauseBtn { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 6; display: none; width: 44px; height: 44px; border-radius: 8px; border: 1px solid #2d9c55; background: rgba(2,14,6,.7); color: #9fffc0; font: inherit; font-size: 18px; }
   #pauseBtn.on { display: block; }
 </style>
-  <link rel="stylesheet" href="../lite.css" />
-  <script src="../lite.js"></script>
 </head>
 <body>
 <div id="wrap"><canvas id="game"></canvas></div>
@@ -75,10 +73,10 @@
 <div class="panel" id="pills">
   <div class="box">
     <h2>Pick a pill.</h2>
-    <p><b style="color:#7dff9e">Blue pill · Loop mode.</b> Stay in the loop: six sectors, spot glitches, break out through the ringing phone.</p>
+    <p><b style="color:#7db3ff">Blue pill · Loop mode.</b> Stay in the loop: six sectors, spot glitches, break out through the ringing phone.</p>
     <p><b style="color:#ff7d8f">Red pill.</b> Leave the loop behind: play The Ending, a 3-chapter story, or Trace mode.</p>
     <div class="btns">
-      <button class="b" id="bluePill" style="background:#3dff6e;color:#fff">💊 Blue pill</button>
+      <button class="b" id="bluePill" style="background:#3d8bff;color:#fff">💊 Blue pill</button>
       <button class="b" id="redPill" style="background:#ff3d5a;color:#fff">💊 Red pill</button>
     </div>
     <div class="btns" style="margin-top:10px">

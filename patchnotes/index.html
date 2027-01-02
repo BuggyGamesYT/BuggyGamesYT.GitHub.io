@@ -5,42 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Patch Notes · Buggy Games YT</title>
 <meta name="description" content="A platformer where every level is impossible unless you use glitches. Then the dev patches them. A Buggy Games YT game." />
-<meta name="theme-color" content="#06140a" />
+<meta name="theme-color" content="#0a0814" />
 <link rel="icon" href="icon.png" />
 <style>
-  html, body { margin: 0; height: 100%; background: #08140b; overflow: hidden; overscroll-behavior: none; color: #fff;
+  html, body { margin: 0; height: 100%; background: #0a0814; overflow: hidden; overscroll-behavior: none; color: #fff;
     font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
   .hide { display: none !important; }
   .top { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 3; display: flex; gap: 8px; }
   .chip { font: bold 14px inherit; font-family: inherit; color: #fff; border: 0; padding: 9px 13px; border-radius: 10px; background: rgba(255,255,255,0.13); cursor: pointer; }
-  .modal { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(3, 12, 5,0.78); padding: 14px; box-sizing: border-box; }
-  .card { width: min(460px, 100%); max-height: calc(100dvh - 28px); overflow: auto; box-sizing: border-box; background: #0f2615; border: 2px solid #4bff78;
-    border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 0 28px rgba(90, 255, 131,0.45); font-size: 14px; line-height: 1.45; }
+  .modal { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(5,3,12,0.78); padding: 14px; box-sizing: border-box; }
+  .card { width: min(460px, 100%); max-height: calc(100dvh - 28px); overflow: auto; box-sizing: border-box; background: #140f26; border: 2px solid #6b4bff;
+    border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 0 28px rgba(120,90,255,0.45); font-size: 14px; line-height: 1.45; }
   .card h1 { margin: 2px 0 4px; font-size: 34px; letter-spacing: 3px; text-align: center; }
   .card h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: 1px; }
-  .card p { margin: 6px 0; color: #d0ffdc; }
-  .muted { color: #92c9a0 !important; font-size: 12px; }
+  .card p { margin: 6px 0; color: #d6d0ff; }
+  .muted { color: #9a92c9 !important; font-size: 12px; }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-  .btn { font: bold 15px inherit; font-family: inherit; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; background: #4bff78; color: #fff; text-decoration: none; }
+  .btn { font: bold 15px inherit; font-family: inherit; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; background: #6b4bff; color: #fff; text-decoration: none; }
   .btn.ghost { background: rgba(255,255,255,0.12); }
   .btn.green { background: #1fbf6a; }
   .gl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
   .g { font-size: 11px; padding: 4px 8px; border-radius: 999px; font-weight: bold; }
   .g.live { background: rgba(57,255,136,0.16); color: #39ff88; border: 1px solid #39ff88; }
   .g.dead { background: rgba(255,60,90,0.12); color: #ff6b8b; border: 1px solid #ff3c5a; text-decoration: line-through; }
-  .issue { background: #08140b; border-left: 3px solid #ffd23f; padding: 8px 10px; border-radius: 6px; margin: 10px 0; color: #ffe9a3; }
-  .post { background: #0a1b0e; border: 1px solid #255230; border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .issue { background: #0a0814; border-left: 3px solid #ffd23f; padding: 8px 10px; border-radius: 6px; margin: 10px 0; color: #ffe9a3; }
+  .post { background: #0d0a1b; border: 1px solid #2c2552; border-radius: 12px; padding: 12px; margin-top: 10px; }
   .who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#ff0040,#ffe600,#00ff40,#26ff5c); display: flex; align-items: center; justify-content: center; font-size: 18px; }
-  .post ul { margin: 6px 0 0; padding-left: 18px; color: #e6ffec; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#ff0040,#ffe600,#00e5ff,#b026ff); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .post ul { margin: 6px 0 0; padding-left: 18px; color: #e9e6ff; }
   .post li { margin: 5px 0; }
   .stamp { display: inline-block; margin: 8px 6px 0 0; padding: 3px 8px; border: 2px solid #ff3c5a; color: #ff3c5a; font-weight: bold; font-size: 12px; transform: rotate(-3deg); border-radius: 4px; }
   .stamp.back { border-color: #39ff88; color: #39ff88; transform: rotate(2deg); }
   .lv { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 10px; }
   .lv button { padding: 10px 4px; font-size: 13px; }
   .lv button:disabled { opacity: 0.35; cursor: default; }
-  .logo { font-size: 38px !important; background: linear-gradient(90deg,#ff0040,#00ff00,#ffe600,#39ff88,#00ff40,#3dfe6d,#26ff5c,#ff0040); background-size: 300% 100%;
+  .logo { font-size: 38px !important; background: linear-gradient(90deg,#ff0040,#ff8a00,#ffe600,#39ff88,#00e5ff,#3d5afe,#b026ff,#ff0040); background-size: 300% 100%;
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: slide 4s linear infinite; position: relative; }
   @keyframes slide { to { background-position: -150% 0; } }
   .ctl { position: fixed; z-index: 4; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-end; }
@@ -48,15 +48,13 @@
   .ctl.r { right: max(14px, env(safe-area-inset-right)); }
   .tb { width: min(74px, 8.5vw); height: min(74px, 8.5vw); min-width: 56px; min-height: 56px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.10); color: #fff;
     font: bold 15px inherit; font-family: inherit; display: flex; align-items: center; justify-content: center; touch-action: none; }
-  .tb.big { width: min(88px, 10vw); height: min(88px, 10vw); min-width: 66px; min-height: 66px; border-color: #00ff40; }
-  .tb.on { background: rgba(0, 255, 64,0.35); }
+  .tb.big { width: min(88px, 10vw); height: min(88px, 10vw); min-width: 66px; min-height: 66px; border-color: #00e5ff; }
+  .tb.on { background: rgba(0,229,255,0.35); }
   .tb.pz { width: 56px; height: 56px; min-width: 56px; min-height: 56px; align-self: center; border-color: #ffd23f; font-size: 20px; }
   .rcol { display: flex; flex-direction: column; gap: 12px; }
   @media (max-height: 460px) { .card { padding: 12px 14px; font-size: 12.5px; } .card h2 { font-size: 17px; } .post { padding: 9px; margin-top: 6px; } .post li { margin: 2px 0; } .row { margin-top: 9px; } .btn { padding: 9px 14px; } .issue { margin: 6px 0; } }
-  kbd { background: #255230; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+  kbd { background: #2c2552; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
 </style>
-  <link rel="stylesheet" href="../lite.css" />
-  <script src="../lite.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -328,7 +326,7 @@
       <p class="muted">${final ? 'YOU BEAT THE FINAL BUILD' : 'LEVEL CLEARED'} · ${secs} · ${deaths} death${deaths === 1 ? '' : 's'}</p>
       <h2>${esc(L.name)} ✓</h2>
       ${newBug ? `<p style="color:#39ff88">🐞 Hidden bug collected! ${bugCount()} / ${LEVELS.length}</p>` : ''}
-      ${used.length ? `<p>You used: <b style="color:#00ff40">${used.map(esc).join(', ')}</b></p>` : '<p>You used no glitches?? How??</p>'}
+      ${used.length ? `<p>You used: <b style="color:#00e5ff">${used.map(esc).join(', ')}</b></p>` : '<p>You used no glitches?? How??</p>'}
       <div class="post">
         <div class="who"><div class="av">🛠</div><div><b>lead_dev_greg</b><br><span class="muted">Patch v${n.ver} is live</span></div></div>
         <ul>${n.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
