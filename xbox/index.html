@@ -139,7 +139,7 @@
       .xb__glitch { position: relative; display: inline-block; }
       .xb__glitch::before, .xb__glitch::after { content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; }
       .xb__glitch::before { color: #39ff14; transform: translate(2px,0); mix-blend-mode: screen; animation: xb-g1 2.8s steps(1) infinite; }
-      .xb__glitch::after { color: #ff2bd6; transform: translate(-2px,0); mix-blend-mode: screen; animation: xb-g2 3.3s steps(1) infinite; }
+      .xb__glitch::after { color: #00ffa3; transform: translate(-2px,0); mix-blend-mode: screen; animation: xb-g2 3.3s steps(1) infinite; }
       @keyframes xb-g1 { 0%,88%,100% { clip-path: inset(0 0 100% 0); } 90% { clip-path: inset(10% 0 55% 0); transform: translate(4px,-1px); } 94% { clip-path: inset(60% 0 8% 0); transform: translate(-3px,1px); } }
       @keyframes xb-g2 { 0%,84%,100% { clip-path: inset(0 0 100% 0); } 86% { clip-path: inset(40% 0 30% 0); transform: translate(-4px,0); } 92% { clip-path: inset(5% 0 75% 0); transform: translate(3px,1px); } }
       .xb__logo { animation: xb-logo 4.5s steps(1) infinite; }
@@ -178,6 +178,7 @@
     <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }</script>
   <link rel="stylesheet" href="../matrix.css" />
     <link rel="stylesheet" href="../center.css">
+    <link rel="stylesheet" href="../green.css" />
 </head>
   <body>
     <div class="page" id="top">
@@ -232,8 +233,8 @@
         if (!canvas || !canvas.getContext) return;
         var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
         var ctx = canvas.getContext("2d");
-        var COLORS = ["#5B2BFF", "#2F5BFF", "#3FA9FF", "#8A2BE2", "#C23BFF"];
-        var SPARK = ["#FFFFFF", "#CFF4FF", "#A8E8FF"];
+        var COLORS = ["#00FF41", "#39FF14", "#0E9A3A", "#00E676", "#7FFF00"];
+        var SPARK = ["#FFFFFF", "#D4FFDD", "#A8FFB8"];
         var W = 0, H = 0, dpr = 1, raf = 0, visible = !document.hidden;
         var items = [], zones = [], burst = null, nextBurst = 0, nextMini = 0, nextTick = 0, dirty = false;
         var patterns = {};

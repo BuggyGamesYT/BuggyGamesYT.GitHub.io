@@ -1,12 +1,12 @@
 /* Shared gallery (memes + photos): grid, section chips, lightbox. */
 .gl-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: inherit; padding: 12px 16px; margin-top: 20px;
-  border-radius: 999px; border: 1px solid rgba(176,38,255,.45); background: var(--fill-tertiary); outline: none; text-align: left; }
+  border-radius: 999px; border: 1px solid rgba(57,255,20,.45); background: var(--fill-tertiary); outline: none; text-align: left; }
 .gl-search:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
 .gl-search::placeholder { color: var(--text-secondary); }
 .gl-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .gl-chip { font: inherit; font-size: 14px; font-weight: 600; color: inherit; cursor: pointer; padding: 7px 14px; border-radius: 999px;
   background: #1a1a1e; border: 2px solid rgba(255,255,255,.2); }
-.gl-chip[aria-pressed=true] { border-color: #b026ff; background: #b026ff; color: #fff; box-shadow: 0 0 10px rgba(176,38,255,.45); }
+.gl-chip[aria-pressed=true] { border-color: #39ff14; background: #39ff14; color: #fff; box-shadow: 0 0 10px rgba(57,255,20,.45); }
 .gl-count { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--text-secondary); margin: 10px 4px 0; min-height: 1em; }
 .gl-sec { margin-top: 26px; }
 .gl-sec > h2 { font-size: 18px; margin: 0 0 10px; color: #00e5ff; text-transform: uppercase; letter-spacing: .06em; }
@@ -15,7 +15,7 @@
 @media (min-width: 640px) { .gl-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; } }
 @media (min-width: 960px) { .gl-grid { grid-template-columns: repeat(5, 1fr); } }
 .gl-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: #0b0b0d;
-  border: 1px solid rgba(176,38,255,.25); }
+  border: 1px solid rgba(57,255,20,.25); }
 .gl-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
 .gl-tile:hover img, .gl-tile:focus-visible img { transform: scale(1.05); }
 .gl-tile:focus-visible { outline: 3px solid #00e5ff; outline-offset: 2px; }

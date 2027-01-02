@@ -1,0 +1,26 @@
+/* Matrix green theme (Buggy, 2027-01-02): green-tinted light and dark themes, green top bar,
+   and every rainbow effect swapped for a green rainbow. Loaded last. */
+:root {
+  --text-secondary: light-dark(#4b6652, #9dbba5);
+  --text-secondary-on: light-dark(#a9c9b0, #4f6b56);
+  --fill-primary: light-dark(#0c3318, #d4f7dc);
+  --fill-primary-on: light-dark(#eef8f0, #0a140c);
+  --fill-tertiary: light-dark(#ddefe1, #132419);
+  --fill-segment: light-dark(#1d4a2a, #bfeccb);
+  --text-primary-on: light-dark(#eef8f0, #0a140c);
+  --mat-regular: light-dark(rgb(240 250 242 / 0.56), rgb(10 24 14 / 0.55));
+  --mat-thin: light-dark(rgb(240 250 242 / 0.22), rgb(10 24 14 / 0.4));
+  --mat-agent: light-dark(rgb(240 250 242 / 0.84), rgb(10 24 14 / 0.7));
+  --g-rainbow: #00ff41, #7fff00, #d4ff3c, #39ff14, #00ffa3, #00e676, #0e9a3a, #00ff41;
+}
+.x-rgb, .btn.x-rgb { --x-rgb: conic-gradient(from var(--x-angle, 0deg), var(--g-rainbow)); }
+.x-rainbow { background-image: linear-gradient(90deg, var(--g-rainbow));
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, .4)) drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
+.stat__fig[data-n], .x-outline[data-n] { background-image: linear-gradient(90deg, var(--g-rainbow)); }
+.nav::before, .menu-btn::before, .theme-btn::before, .nav .seg a::before {
+  background: conic-gradient(from var(--bw-angle), #00ff41, #022b0d, #7fff00, #022b0d, #00ff41); }
+/* New hero art: keep the falling character in view on phones. */
+@media (max-width: 767px) { .hero__img { object-position: 62% 50%; } }
+/* Light theme: dark green letters inside the green outline on buttons, so they stay readable. */
+:root[data-theme="light"] .btn .x-outline[data-n]::after { -webkit-text-fill-color: #0a3316; color: #0a3316; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .btn .x-outline[data-n]::after { -webkit-text-fill-color: #0a3316; color: #0a3316; } }

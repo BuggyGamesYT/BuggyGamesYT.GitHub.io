@@ -164,19 +164,20 @@
       }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#1d1d1f">
+    <meta name="theme-color" content="#0a140c">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }</script>
   <link rel="stylesheet" href="matrix.css" />
     <link rel="stylesheet" href="center.css">
+    <link rel="stylesheet" href="green.css" />
 </head>
   <body>
     <div class="page" id="top">
       <header class="nav glass" data-auto></header>
       <main class="main">
         <section class="hero">
-          <img class="hero__img" src="hero.png" alt="A glitchy character falling through a broken floor" />
+          <img class="hero__img" src="hero.jpg" alt="A pixel character in green falling through a broken floor into matrix code" />
           <canvas class="x-hero-px" aria-hidden="true"></canvas>
           <div class="hero__copy">
             <span class="x-avatar-ring x-rgb"><img class="x-avatar" src="avatar.jpg" alt="Buggy Games YT logo, a green BG in matrix code" /></span>
@@ -357,8 +358,8 @@
         if (!canvas || !canvas.getContext) return;
         var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
         var ctx = canvas.getContext("2d");
-        var COLORS = ["#5B2BFF", "#2F5BFF", "#3FA9FF", "#8A2BE2", "#C23BFF"];
-        var SPARK = ["#FFFFFF", "#CFF4FF", "#A8E8FF"];
+        var COLORS = ["#00FF41", "#39FF14", "#0E9A3A", "#00E676", "#7FFF00"];
+        var SPARK = ["#FFFFFF", "#D4FFDD", "#A8FFB8"];
         var W = 0, H = 0, dpr = 1, raf = 0, visible = !document.hidden;
         var items = [], zones = [], burst = null, nextBurst = 0, nextMini = 0, nextTick = 0, dirty = false;
         var patterns = {};
@@ -565,7 +566,7 @@
         var hero = canvas.parentNode;
         var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
         var ctx = canvas.getContext("2d");
-        var COLORS = ["#3D5AFE", "#FF2BD6", "#39FF88", "#FFFFFF"];
+        var COLORS = ["#00FF41", "#39FF14", "#00FFA3", "#D4FFDD"];
         var W = 0, H = 0, dpr = 1, raf = 0, last = 0, parts = [];
         var tabVisible = !document.hidden, onScreen = true;
         var FRAME = 1000 / 60;

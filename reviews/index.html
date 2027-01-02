@@ -20,14 +20,14 @@
     <style>
       .rv-list { display: grid; gap: 28px; margin-top: 24px; }
       .rv-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: inherit; padding: 12px 16px; margin-top: 20px;
-        border-radius: 999px; border: 1px solid rgba(176,38,255,.45); background: var(--fill-tertiary); outline: none; }
+        border-radius: 999px; border: 1px solid rgba(57,255,20,.45); background: var(--fill-tertiary); outline: none; }
       .rv-search:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
       .rv-search::placeholder { color: var(--text-secondary); }
       .rv-count { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--text-secondary); margin: 8px 4px 0; min-height: 1em; }
       .rv { position: relative; border-radius: var(--r-l); background: var(--fill-tertiary); overflow: hidden;
-        border: 1px solid rgba(176,38,255,.35); box-shadow: 0 0 0 1px rgba(0,229,255,.08), 0 8px 30px rgba(0,0,0,.45); }
+        border: 1px solid rgba(57,255,20,.35); box-shadow: 0 0 0 1px rgba(0,229,255,.08), 0 8px 30px rgba(0,0,0,.45); }
       .rv::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
-        background: linear-gradient(90deg, #ff2bd6, #b026ff, #00e5ff, #00ff9c); }
+        background: linear-gradient(90deg, #00ff41, #7fff00, #00ffa3, #39ff14); }
       .rv__img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: #0b0b0d; }
       .rv__body { padding: 18px 20px 22px; }
       .rv__body h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
@@ -49,7 +49,7 @@
       .cm input:focus, .cm textarea:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgba(0,229,255,.2); }
       .cm .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
       .cm button { justify-self: start; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 999px; cursor: pointer;
-        color: #fff; background: #1a1a1e; border: 2px solid #b026ff; box-shadow: 0 0 12px rgba(176,38,255,.4); }
+        color: #fff; background: #1a1a1e; border: 2px solid #39ff14; box-shadow: 0 0 12px rgba(57,255,20,.4); }
       .cm button[disabled] { opacity: .5; cursor: wait; }
       .cm__status { font-size: 14px; min-height: 1.2em; margin: 0; }
       .cm__status.err { color: var(--fill-system-red); }
@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="../rgb.css">
   <link rel="stylesheet" href="../matrix.css" />
     <link rel="stylesheet" href="../center.css">
+    <link rel="stylesheet" href="../green.css" />
 </head>
   <body>
     <div class="page" id="top">
