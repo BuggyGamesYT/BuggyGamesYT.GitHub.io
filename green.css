@@ -2,12 +2,12 @@
    and every rainbow effect swapped for a green rainbow. Loaded last. */
 :root {
   --text-secondary: light-dark(#4b6652, #9dbba5);
-  --text-secondary-on: light-dark(#a9c9b0, #4f6b56);
-  --fill-primary: light-dark(#0c3318, #d4f7dc);
+  --text-secondary-on: light-dark(#a9c9b0, #8fb39a);
+  --fill-primary: light-dark(#0c3318, #0f2e18);
   --fill-primary-on: light-dark(#eef8f0, #0a140c);
   --fill-tertiary: light-dark(#ddefe1, #132419);
-  --fill-segment: light-dark(#1d4a2a, #bfeccb);
-  --text-primary-on: light-dark(#eef8f0, #0a140c);
+  --fill-segment: light-dark(#1d4a2a, #1a4226);
+  --text-primary-on: light-dark(#eef8f0, #e3f5e7);
   --mat-regular: light-dark(rgb(240 250 242 / 0.56), rgb(10 24 14 / 0.55));
   --mat-thin: light-dark(rgb(240 250 242 / 0.22), rgb(10 24 14 / 0.4));
   --mat-agent: light-dark(rgb(240 250 242 / 0.84), rgb(10 24 14 / 0.7));
@@ -21,6 +21,5 @@
   background: conic-gradient(from var(--bw-angle), #00ff41, #022b0d, #7fff00, #022b0d, #00ff41); }
 /* New hero art: keep the falling character in view on phones. */
 @media (max-width: 767px) { .hero__img { object-position: 62% 50%; } }
-/* Light theme: dark green letters inside the green outline on buttons, so they stay readable. */
-:root[data-theme="light"] .btn .x-outline[data-n]::after { -webkit-text-fill-color: #0a3316; color: #0a3316; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .btn .x-outline[data-n]::after { -webkit-text-fill-color: #0a3316; color: #0a3316; } }
+/* Letters inside the green rainbow outline (Buggy, Subscribe, stats...) are dark green, in both themes. */
+.x-outline[data-n]::after, .stat__fig[data-n]::after { -webkit-text-fill-color: #0a3316 !important; color: #0a3316 !important; }
